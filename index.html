@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="de"><head>
+<html lang="de">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minecraft Ranking List</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
 body{background:#08060f;color:#f1edff;font-family:Sora,system-ui,sans-serif;background-image:radial-gradient(ellipse at 50% -10%,#3b1a78 0,transparent 55%);background-repeat:no-repeat;min-height:100vh}
@@ -46,6 +47,7 @@ select,#admin button{background:#140f24;border:1px solid #33245c;border-radius:8
 dialog{margin:auto;background:#120d21;color:#f1edff;border:1px solid #9b5cff;border-radius:14px;padding:20px}
 dialog::backdrop{background:#000b}
 dialog div{display:flex;gap:8px;margin-top:12px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -57,29 +59,29 @@ dialog div{display:flex;gap:8px;margin-top:12px}
 </header>
 <dialog id="login"><form method="dialog">
   <label>Admin-Passwort<br><input id="pw" type="password" autocomplete="current-password"></label>
-  <p id="wrong" hidden="">Falsches Passwort.</p>
+  <p id="wrong" hidden>Falsches Passwort.</p>
   <div><button value="ok" id="ok">Öffnen</button><button value="x">Abbrechen</button></div>
 </form></dialog>
 <nav id="tabs" role="tablist"></nav>
 <ol id="list"></ol>
-<div id="admin" hidden=""></div>
-<p id="empty" hidden="">Kein Spieler mit diesem Namen gefunden.</p>
+<div id="admin" hidden></div>
+<p id="empty" hidden>Kein Spieler mit diesem Namen gefunden.</p>
 </div>
 <script>
 const source = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 // Spieler: [Name, UHC, Crystal, Diamond SMP]. Rang als Wort eintragen, "" = nicht gerankt.
 // "Champion" pro Gamemode nur an EINEN Spieler vergeben.
 const players = [
-  ["zxler","Champion","Netherite","Netherite"],
-  ["emspack2","Netherite","Champion","Champion"],
-  ["Itzrealnoot","Netherite","Amethyst","Netherite"],
-  ["average_r_","Netherite","Amethyst","Netherite"],
-  ["Aserblar","Diamond","Redstone","Amethyst"],
-  ["Savvycrescent","Redstone","Diamond","Redstone"],
-  ["baychyt","Diamond","Redstone","Diamond"],
-  ["enderchestcraft","Iron","Copper","Gold"],
-  ["Ozzytiming","Iron","Lapis","Gold"],
-  ["Pboybo","Iron","Redstone","Gold"]
+  ["zxler","Champion","Netherite","Amethyst"],
+  ["emspack2","Netherite","Champion","Diamond"],
+  ["Itzrealnoot","Amethyst","Diamond","Champion"],
+  ["average_r_","Diamond","Amethyst","Netherite"],
+  ["Aserblar","Redstone","Redstone","Diamond"],
+  ["Savvycrescent","Gold","Diamond","Gold"],
+  ["baychyt","Lapis","Gold","Redstone"],
+  ["enderchestcraft","Iron","Lapis","Gold"],
+  ["Ozzytiming","Copper","Iron","Iron"],
+  ["Pboybo","Copper","","Copper"]
 ];
 const modes = ["UHC","Crystal","Diamond SMP"];
 // Name: [Punkte im Gamemode, Overall ab ... Punkten, dunkel, mittel, hell]
@@ -148,6 +150,10 @@ function render(){
   });
   document.getElementById("empty").hidden = list.children.length>0;
 }
+function build(){
+  const data = "const players = [\n" + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n];";
+  return source.replace(/let HASH = "[0-9a-f]{64}";/, ()=>'let HASH = "'+HASH+'";').replace(/const players = \[[\s\S]*?\n\];/, ()=>data);
+}
 function renderAdmin(){
   const box = document.getElementById("admin");
   box.innerHTML = "";
@@ -184,11 +190,31 @@ function renderAdmin(){
     const neu = prompt("Neues Passwort (mindestens 8 Zeichen):")||"";
     if(neu.length<8) return alert("Nicht geändert: zu kurz.");
     HASH = await sha(neu);
-    alert("Geändert. Jetzt die neue index.html herunterladen und hochladen.");
+    alert("Geändert. Jetzt noch online speichern.");
+  });
+  button("Online speichern", async ()=>{
+    let token = "";
+    try { token = localStorage.getItem("ghToken")||""; } catch(e){}
+    token = token || (prompt("GitHub-Token:")||"").trim();
+    if(!token) return;
+    const url = "https://api.github.com/repos/emspack/Horizon-tiers/contents/index.html";
+    const headers = { Authorization: "Bearer "+token, Accept: "application/vnd.github+json" };
+    try {
+      const old = await fetch(url+"?ref=main", {headers, cache:"no-store"});
+      if(!old.ok) throw old.status;
+      const bytes = new TextEncoder().encode(build());
+      const content = btoa(Array.from(bytes, b=>String.fromCharCode(b)).join(""));
+      const res = await fetch(url, {method:"PUT", headers, body: JSON.stringify({message:"Ranks geändert", content, sha:(await old.json()).sha, branch:"main"})});
+      if(!res.ok) throw res.status;
+      try { localStorage.setItem("ghToken", token); } catch(e){}
+      alert("Gespeichert. In ein paar Minuten ist die Änderung online.");
+    } catch(e) {
+      try { localStorage.removeItem("ghToken"); } catch(x){}
+      alert("Nicht gespeichert (Fehler "+(e.message||e)+"). Prüfe den Token und seine Rechte.");
+    }
   });
   button("Neue index.html herunterladen", ()=>{
-    const data = "const players = [\n" + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n];";
-    const html = source.replace(/let HASH = "[0-9a-f]{64}";/, ()=>'let HASH = "'+HASH+'";').replace(/const players = \[[\s\S]*?\n\];/, ()=>data);
+    const html = build();
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([html],{type:"text/html"}));
     a.download = "index.html";
@@ -215,4 +241,6 @@ document.getElementById("ok").onclick = async e=>{
   render();
 };
 render();
-</script></body></html>
+</script>
+</body>
+</html>
