@@ -200,7 +200,6 @@ td img{width:32px;height:34px;object-fit:cover;object-position:top;vertical-alig
 <section id="home">
   <canvas id="world" width="200" height="130" aria-hidden="true"></canvas>
   <div class="title"><span id="homelogo"></span><h1>Horizon SMP</h1><p>Survival · PvP · Community</p></div>
-  <div class="greet" id="greetL"></div><div class="greet" id="greetR"></div>
   <nav class="menu"><a href="#tiers" data-i="Sword"><b>Horizon Tiers</b><small>Die PvP-Rangliste</small></a><a href="#stats" data-i="Custom SMP"><b>Horizon Stats</b><small>Alle Seasons</small></a><a href="#players" data-i="Overall"><b>Players</b><small>Wer spielt bei uns?</small></a></nav>
 </section>
 <section id="stats" class="wrap" hidden>
@@ -661,25 +660,6 @@ for(let i=0;i<22;i++){ // Glühwürmchen
   $("home").append(f);
 }
 document.querySelectorAll(".back").forEach(a=>a.onclick = e=>{ e.preventDefault(); location.hash = "home"; route(); scrollTo(0,0); });
-// Begrüßer: einmal in 3D posiert, dann als stehendes Bild angezeigt
-[["greetL","Savvycrescent",0.55,"right"],["greetR","frostbyte1638",-0.55,"left"]].forEach(([id,name,turn,side])=>{
-  const box = $(id), tag = document.createElement("b"), img = document.createElement("img");
-  tag.textContent = name; img.alt = name;
-  box.append(img, tag);
-  const fallback = ()=>{ img.onerror = null; img.src = `https://mc-heads.net/body/${name}/${side}`; };
-  if(!window.skinview3d) return fallback();
-  try {
-    const canvas = document.createElement("canvas");
-    const v = new skinview3d.SkinViewer({canvas, width:360, height:520, renderPaused:true, preserveDrawingBuffer:true});
-    v.playerObject.rotation.y = turn;
-    const sk = v.playerObject.skin;
-    sk.leftArm.rotation.z = 1.9; sk.rightArm.rotation.z = -1.9;
-    sk.head.rotation.y = -turn/2; sk.head.rotation.z = turn/6;
-    sk.leftLeg.rotation.z = 0.12; sk.rightLeg.rotation.z = -0.12;
-    v.zoom = 0.75;
-    v.loadSkin("https://mc-heads.net/skin/"+name).then(()=>{ v.render(); img.src = canvas.toDataURL(); v.dispose(); }).catch(fallback);
-  } catch(e){ fallback(); }
-});
 // Stats (Beispielwerte, bis die echte Quelle feststeht)
 const seasons = ["Horizon 1","Horizon 2","Horizon 3","Horizon 4","Christmas"];
 const columns = ["Spieler","Blocks mined","Kills","Deaths"];
