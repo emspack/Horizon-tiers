@@ -150,11 +150,71 @@ footer{text-align:center;color:#6f668c;font-size:.75rem;padding-top:32px}
 #list li.god{background:linear-gradient(100deg,#5c4300,#1c1404 70%);border-color:#ffd24a;box-shadow:0 0 34px #ffc52788}
 #list li.god .pos{background:linear-gradient(160deg,#fff3a0,#e0a100);color:#2b1d00}
 #list li.god .name,#list li.god .rank{color:#ffd24a}
+#home{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:32px 12px}
+#world{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+#home>.title,#home>.menu{position:relative;z-index:2}
+.title{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.title h1{margin:0;font-size:clamp(2.2rem,10vw,4.5rem);color:#fff;background:none;filter:none;text-shadow:4px 4px 0 #3b1670}
+.title .sunset{width:110px}
+.greet{position:absolute;bottom:25%;z-index:1;display:flex;flex-direction:column;align-items:center}
+#greetL{left:0}#greetR{right:0}
+.greet canvas,.greet img{width:clamp(130px,30vw,220px)!important;height:auto!important}
+.greet b{background:#0b0714cc;border-radius:8px;padding:4px 10px;font-size:.75rem}
+.menu{background:none;border:0;padding:0 0 8px;overflow:visible;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:min(720px,100%)}
+.menu a{flex:1 1 180px;text-align:center;text-decoration:none;color:#fff;font-weight:800;padding:16px;background:linear-gradient(135deg,#9b5cff,#5b21b6);border:2px solid #d8b4fe;border-radius:14px;box-shadow:0 6px 0 #2a1158}
+.back,.hint a{color:#c4a5ff;text-decoration:none}
+.back{display:inline-block;padding:16px 0 0}
+#stats h1,#players h1{display:block;margin:12px 0}
+.switch button{font:inherit;background:#140f24;color:#f1edff;border:1px solid #33245c;border-radius:10px;padding:8px 14px}
+.switch{flex-wrap:wrap}
+#seasons button[aria-pressed=true]{background:#9b5cff;color:#14062b;font-weight:600}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:8px 6px;border-bottom:1px solid #261b44;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:#9d92bd;cursor:pointer}
+td img{width:32px;height:34px;object-fit:cover;object-position:top;vertical-align:middle;margin-right:8px}
+#about{display:grid;gap:14px}
+#about article{display:flex;gap:16px;background:#120d21;border:1px solid #2a1f49;border-radius:16px;padding:14px}
+#about img{width:80px;height:180px;object-fit:contain;flex:none}
+#about p{white-space:pre-wrap;overflow-wrap:anywhere;color:#cfc6ea}
+#admin input,#admin textarea{width:100%;background:#140f24;border:1px solid #33245c;border-radius:8px;color:#f1edff;font:inherit;padding:8px}
+.title p{color:#fff;font-weight:600;letter-spacing:.2em;font-size:.75rem;text-transform:uppercase;background:#0b0714aa;padding:6px 14px;border-radius:999px}
+.title .sunset{animation:hover 4s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-6px)}}
+.menu a{display:flex;flex-direction:column;align-items:center;gap:4px;background:#160d2edd;backdrop-filter:blur(8px);transition:transform .15s,background .15s}
+.menu a:hover{transform:translateY(-4px);background:#4c1d95ee}
+.menu .mi{width:32px;height:32px;margin:0}
+.menu small{font-weight:400;color:#c4b5fd;font-size:.75rem}
+.fly{position:absolute;width:4px;height:4px;background:#fff3a0;box-shadow:0 0 8px 2px #ffc53d;animation:fly 8s ease-in-out infinite;pointer-events:none}
+@keyframes fly{0%,100%{opacity:0;transform:translate(0,0)}50%{opacity:1;transform:translate(24px,-36px)}}
+.greet{bottom:30%}
+@media(max-width:600px){.menu{gap:10px}.menu a{flex:1 1 100%;padding:10px}.menu .mi{width:22px;height:22px}}
+.back{position:relative;z-index:5;padding:8px 16px;margin-top:14px;border:1px solid #33245c;border-radius:999px;background:#140f24}
+@media(prefers-reduced-motion:reduce){.fly,.title .sunset{animation:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
-<div class="wrap">
+<section id="home">
+  <canvas id="world" width="200" height="130" aria-hidden="true"></canvas>
+  <div class="title"><span id="homelogo"></span><h1>Horizon SMP</h1><p>Survival · PvP · Community</p></div>
+  <div class="greet" id="greetL"></div><div class="greet" id="greetR"></div>
+  <nav class="menu"><a href="#tiers" data-i="Sword"><b>Horizon Tiers</b><small>Die PvP-Rangliste</small></a><a href="#stats" data-i="Custom SMP"><b>Horizon Stats</b><small>Alle Seasons</small></a><a href="#players" data-i="Overall"><b>Players</b><small>Wer spielt bei uns?</small></a></nav>
+</section>
+<section id="stats" class="wrap" hidden>
+  <a class="back" href="#home">← Start</a><h1>Horizon Stats</h1>
+  <div id="seasons" class="switch"></div>
+  <p class="hint">Beispielwerte, noch keine echten Stats.</p>
+  <div class="scroll"><table id="table"></table></div>
+</section>
+<section id="players" class="wrap" hidden>
+  <a class="back" href="#home">← Start</a><h1>Players</h1>
+  <div id="about"></div>
+  <p class="hint"><a href="#tiers">Admin: Einträge im Admin-Menü von Horizon Tiers bearbeiten</a></p>
+</section>
+<div class="wrap" id="tiers" hidden>
+<a class="back" href="#home">← Start</a>
 <header>
   <div class="logo"><svg class="sunset" viewBox="0 0 16 12" aria-hidden="true"><rect x="0" y="0" width="16" height="1" fill="#2a1158"/><rect x="0" y="1" width="16" height="1" fill="#4c1d95"/><rect x="0" y="2" width="16" height="1" fill="#6d28d9"/><rect x="0" y="3" width="16" height="1" fill="#9333ea"/><rect x="0" y="4" width="16" height="1" fill="#c026d3"/><rect x="0" y="5" width="16" height="1" fill="#db2777"/><rect x="0" y="6" width="16" height="1" fill="#f472b6"/><rect x="6" y="2" width="4" height="1" fill="#fff3a0"/><rect x="5" y="3" width="6" height="1" fill="#ffe066"/><rect x="4" y="4" width="8" height="1" fill="#ffc53d"/><rect x="3" y="5" width="10" height="1" fill="#ff9f43"/><rect x="3" y="6" width="10" height="1" fill="#ff7a45"/><rect x="0" y="7" width="16" height="1" fill="#241046"/><rect x="0" y="8" width="16" height="1" fill="#1c0c38"/><rect x="0" y="9" width="16" height="1" fill="#16092d"/><rect x="0" y="10" width="16" height="1" fill="#100622"/><rect x="0" y="11" width="16" height="1" fill="#0a0418"/><rect x="4" y="7" width="8" height="1" fill="#ff7a45"/><rect x="5" y="8" width="6" height="1" fill="#e8598a"/><rect x="6" y="9" width="4" height="1" fill="#c026d3"/><rect x="7" y="10" width="2" height="1" fill="#9333ea"/></svg><h1>Horizon Tiers</h1></div>
   <input id="search" type="search" placeholder="Spieler suchen" aria-label="Spieler suchen">
@@ -175,7 +235,7 @@ footer{text-align:center;color:#6f668c;font-size:.75rem;padding-top:32px}
 <footer>Horizon Tiers · Minecraft Ranking List</footer>
 </div>
 <script>
-// Spieler: [Name, UHC, Crystal, Diamond SMP, Sword, Spear Mace, Mace, Bow, Creeper, Axe, Pot, LT Cart, HT Cart, Netherite Pot, OG Vanilla]. Rang als Wort eintragen, "" = nicht gerankt.
+// Spieler: [Name, UHC, Crystal, Diamond SMP, Sword, Spear Mace, Mace, Bow, Creeper, Axe, Pot, LT Cart, HT Cart, Netherite Pot, OG Vanilla, Custom SMP]. Rang als Wort eintragen, "" = nicht gerankt.
 // "Champion" pro Gamemode nur an EINEN Spieler vergeben.
 // Nur Ersatz, falls data.json fehlt. Die echten Ränge stehen in data.json.
 const players = [
@@ -190,11 +250,11 @@ const players = [
   ["Ozzytiming", "Copper", "Iron", "Iron", "Redstone", "Redstone", "Gold", "", "Iron", "Lapis", "Gold", "", ""],
   ["Pboybo", "Iron", "Gold", "Gold", "Lapis", "Redstone", "Gold", "", "Lapis", "Lapis", "Lapis", "", ""]
 ];
-const modes = ["UHC","Crystal","Diamond SMP","Sword","Spear Mace","Mace","Bow","Creeper","Axe","Pot","LT Cart","HT Cart","Netherite Pot","OG Vanilla"];
+const modes = ["UHC","Crystal","Diamond SMP","Sword","Spear Mace","Mace","Bow","Creeper","Axe","Pot","LT Cart","HT Cart","Netherite Pot","OG Vanilla","Custom SMP"];
 // Tabs und ihre Unter-Modes. Im Overall zählt pro Tab nur der beste Rang.
-const groups = {"UHC":["UHC","Sword"],"Crystal":["Crystal"],"Diamond SMP":["Diamond SMP"],"Spear Mace":["Spear Mace","Mace"],"Subkits":["Bow","Creeper","Axe","Pot","Netherite Pot","OG Vanilla"],"Cart":["LT Cart","HT Cart"]};
+const groups = {"UHC":["UHC","Sword"],"Crystal":["Crystal"],"Diamond SMP":["Diamond SMP"],"Spear Mace":["Spear Mace","Mace"],"Subkits":["Bow","Creeper","Axe","Pot","Netherite Pot","OG Vanilla","Custom SMP"],"Cart":["LT Cart","HT Cart"]};
 // Pixel-Icons 8x8: Buchstabe = Farbe
-const C = {r:"#ff4d5e",g:"#ffd24a",w:"#eeeaff",c:"#5ee7e0",b:"#8a5a34",p:"#b57bff",n:"#4ccf5a",k:"#14081f",s:"#9a93ad"};
+const C = {r:"#ff4d5e",g:"#ffd24a",w:"#eeeaff",c:"#5ee7e0",b:"#8a5a34",p:"#b57bff",n:"#4ccf5a",k:"#14081f",s:"#9a93ad",d:"#2f8f3a",e:"#5a3720"};
 const ICONS = {
   "Overall":"........|.gggggg.|g.gggg.g|.ggggg..|..gggg..|...gg...|...gg...|..gggg..",
   "UHC":".rr..rr.|rwrrrrrr|rwrrrrrr|rrrrrrrr|.rrrrrr.|..rrrr..|...rr...|........",
@@ -211,6 +271,7 @@ const ICONS = {
   "HT Cart":"..ssss..|.s.bb.s.|s..bb..s|wwwbbwww|...bb...|...bb...|..bbbb..|...bb...",
   "Netherite Pot":"..bbbb..|...ss...|...ss...|..ssss..|.skkkks.|skkpkkks|skkkkkks|.ssssss.",
   "OG Vanilla":"....b...|...bnn..|.gg.bgg.|gwwggggg|gwgggggg|gggggggg|.gggggg.|..gg.gg.",
+  "Custom SMP":"...nn...|.nnnnnn.|nnnnnnnn|ddnnnndd|bbddddee|bbbbeeee|.bbbeee.|...be...",
   "Pot":"..bbbb..|...ww...|...ww...|..wwww..|.wrrrrw.|wrrwrrrw|wrrrrrrw|.wwwwww."
 };
 ICONS["LT Cart"] = ICONS.Bow;
@@ -256,6 +317,7 @@ const best = (p,g) => groups[g].map(m=>[m, p[modes.indexOf(m)+1]]).sort((x,y)=>p
 const total = p => Object.keys(groups).reduce((s,g)=>s+pointsOf(best(p,g)[1]),0);
 let retired = {}; // {Name: [Modes, die retired sind]}
 let legacy = false;
+let about = []; // Players-Seite: [Name, Text]
 let prime = {}; // {Name: {Mode: höchster Rang, den die Person je hatte}}
 const primeOf = (name, mode) => (prime[name]||{})[mode] || "";
 // Prime ist nur in der Legacy-Liste sichtbar; bei mehreren Modes der beste
@@ -413,7 +475,7 @@ function render(){
   });
   document.getElementById("empty").hidden = list.children.length>0;
 }
-const build = () => '{"hash":"'+HASH+'","prime":'+JSON.stringify(prime)+',"retired":'+JSON.stringify(retired)+',"players":[\n' + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n]}\n";
+const build = () => '{"hash":"'+HASH+'","about":'+JSON.stringify(about)+',"prime":'+JSON.stringify(prime)+',"retired":'+JSON.stringify(retired)+',"players":[\n' + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n]}\n";
 let loaded = null; // Stand von data.json beim Öffnen der Seite
 async function load(){
   try {
@@ -421,7 +483,7 @@ async function load(){
     if(!res.ok) return;
     const text = await res.text(), data = JSON.parse(text);
     players.splice(0, players.length, ...data.players);
-    HASH = data.hash; retired = data.retired||{}; prime = data.prime||{}; loaded = text; render();
+    HASH = data.hash; retired = data.retired||{}; prime = data.prime||{}; about = data.about||[]; loaded = text; render(); if(typeof route==="function") route();
   } catch(e){}
 }
 function renderAdmin(){
@@ -478,6 +540,17 @@ function renderAdmin(){
     HASH = await sha(neu);
     alert("Geändert. Jetzt noch online speichern.");
   });
+  const head = document.createElement("h3"); head.textContent = "Players-Seite"; box.append(head);
+  about.forEach((entry,i)=>{
+    const row = document.createElement("div"); row.className = "row";
+    const n = document.createElement("input"), t = document.createElement("textarea");
+    n.value = entry[0]; n.placeholder = "Minecraft-Name"; n.onchange = ()=>{ entry[0] = n.value.trim().replace(/\W/g,"").slice(0,16); };
+    t.value = entry[1]; t.placeholder = "Beschreibung"; t.rows = 3; t.oninput = ()=>{ entry[1] = t.value; };
+    row.append(n, t);
+    button("Eintrag löschen", ()=>{ about.splice(i,1); renderAdmin(); }, row);
+    box.append(row);
+  });
+  button("Eintrag für Players-Seite hinzufügen", ()=>{ about.push(["",""]); renderAdmin(); });
   button("Online speichern", async ()=>{
     let token = "";
     try { token = localStorage.getItem("ghToken")||""; } catch(e){}
@@ -542,6 +615,109 @@ document.getElementById("ok").onclick = async e=>{
 };
 render();
 load();
+</script>
+<script>
+// Startseite, Stats und Players
+const $ = id => document.getElementById(id);
+$("homelogo").append(document.querySelector("#tiers .sunset").cloneNode(true));
+// Pixel-Welt im Hintergrund, passend zur Bildschirmform
+function drawWorld(){
+  const cv = $("world"), W = cv.width = Math.ceil((innerWidth||800)/4), H = cv.height = Math.ceil((innerHeight||600)/4);
+  const c = cv.getContext("2d"), px = (x,y,w,h,col)=>{ c.fillStyle = col; c.fillRect(Math.round(x),Math.round(y),w,h); };
+  const rnd = n => Math.abs(Math.sin(n*12.9898)*43758.5453)%1;
+  const hz = Math.round(H*0.58);
+  ["#0d0624","#1b0b3a","#3b1670","#6d28d9","#a32fb8","#db2777","#f4718a","#ff9f5a"].forEach((col,i)=>px(0,i*hz/8,W,Math.ceil(hz/8)+1,col));
+  for(let i=0;i<90;i++) px(rnd(i)*W, rnd(i+99)*hz*0.4, 1,1, i%5?"#cbb8ff":"#fff");
+  const sx = W/2, sy = hz-26;
+  [[16,"#ff7a45"],[13,"#ffc53d"],[9,"#ffe98a"]].forEach(([r,col])=>{ for(let y=-r;y<=r;y+=2){ const w = Math.round(Math.sqrt(r*r-y*y)/2)*4; px(sx-w/2,sy+y,w,2,col); } });
+  for(let i=0;i<7;i++){ const x = rnd(i+7)*W, y = H*0.18+rnd(i+31)*hz*0.45; px(x,y,26,4,"#f9a8d466"); px(x+5,y-3,14,3,"#fbcfe877"); }
+  // Berge mit Schnee
+  [["#4a2277",0.16,31,0],["#2e1457",0.09,19,4]].forEach(([col,amp,f,o])=>{
+    for(let x=0;x<W;x+=3){ const t = Math.abs(((x/f+o)%2)-1), y = hz-Math.round(t*H*amp/3)*3-4;
+      px(x,y,3,H-y,col); if(t>0.7) px(x,y,3,4,"#e9d5ff"); }
+  });
+  const ground = x => hz+14+Math.round(Math.sin(x/19)*2)*4;
+  for(let x=0;x<W;x+=4){ const h = ground(x);
+    px(x,h,4,3,"#3f9c4a"); px(x,h+3,4,14,"#6b4226"); px(x,h+17,4,H,"#4a4458");
+    if(rnd(x)>0.5) px(x+1,h+1,2,1,"#6fd46f");
+    if(rnd(x+3)>0.75) px(x+1,h-2,1,2,["#ff6b9d","#ffe066","#c4a5ff"][x%3]);
+    for(let y=h+20;y<H;y+=4) if(rnd(x*7+y)>0.93) px(x,y,4,4,["#5ee7e0","#ffd24a","#b57bff","#2f2a3d"][(x+y)%4]);
+  }
+  // Bäume
+  for(let x=6;x<W;x+=34){ const h = ground(x), t = 10+Math.round(rnd(x)*6);
+    px(x,h-t,4,t,"#4a2c17"); px(x-7,h-t-9,18,10,"#17563a"); px(x-4,h-t-15,12,7,"#1f7a47"); px(x-2,h-t-14,4,2,"#3fae66"); }
+  // Haus mit beleuchteten Fenstern
+  const hx = Math.round(W*0.62), hy = ground(hx)-20;
+  px(hx,hy,24,20,"#8a5a34"); for(let i=0;i<5;i++) px(hx-4+i*3,hy-3-i*3,32-i*6,3,"#7f1d3a");
+  px(hx+4,hy+6,6,6,"#ffe066"); px(hx+15,hy+9,6,11,"#3a1f10"); px(hx+19,hy-14,4,8,"#4a4458");
+}
+drawWorld();
+addEventListener("resize", drawWorld);
+document.querySelectorAll(".menu a").forEach(a=>{ a.innerHTML = mi(a.dataset.i)+a.innerHTML; });
+for(let i=0;i<22;i++){ // Glühwürmchen
+  const f = document.createElement("i"); f.className = "fly";
+  f.style.cssText = `left:${(i*47)%100}%;top:${45+(i*29)%50}%;animation-delay:-${i*0.7}s`;
+  $("home").append(f);
+}
+document.querySelectorAll(".back").forEach(a=>a.onclick = e=>{ e.preventDefault(); location.hash = "home"; route(); scrollTo(0,0); });
+// Begrüßer mit offenen Armen
+const greeters = [["greetL","Savvycrescent",0.35],["greetR","frostbyte1638",-0.35]].map(([id,name,turn])=>{
+  const box = $(id), tag = document.createElement("b");
+  tag.textContent = name;
+  const fallback = ()=>{ box.innerHTML = ""; box.append(skin(name,"big"), tag); };
+  if(!window.skinview3d){ fallback(); return null; }
+  try {
+    const canvas = document.createElement("canvas");
+    const v = new skinview3d.SkinViewer({canvas, width:150, height:250});
+    v.controls.enabled = false;
+    v.playerObject.rotation.y = turn;
+    const open = (player, t=0)=>{ const sway = Math.sin(t*2)*0.08;
+      player.skin.leftArm.rotation.z = 1.9+sway; player.skin.rightArm.rotation.z = -1.9-sway; };
+    if(skinview3d.FunctionAnimation) v.animation = new skinview3d.FunctionAnimation(open); else open(v.playerObject);
+    v.loadSkin("https://mc-heads.net/skin/"+name).catch(fallback);
+    box.append(canvas, tag);
+    return v;
+  } catch(e){ fallback(); return null; }
+});
+// Stats (Beispielwerte, bis die echte Quelle feststeht)
+const seasons = ["Horizon 1","Horizon 2","Horizon 3","Horizon 4","Christmas"];
+const columns = ["Spieler","Blocks mined","Kills","Deaths"];
+let season = 0, sortBy = 1;
+function statsPage(){
+  const bar = $("seasons"); bar.innerHTML = "";
+  seasons.forEach((name,i)=>{
+    const b = document.createElement("button"); b.textContent = name;
+    b.setAttribute("aria-pressed", i===season); b.onclick = ()=>{ season = i; statsPage(); }; bar.append(b);
+  });
+  const names = [...new Set([...players.map(p=>p[0]),"frostbyte1638"])];
+  const num = (name,k)=>[...name+season+k].reduce((h,c)=>(h*31+c.charCodeAt(0))%100003, 7);
+  const rows = names.map(n=>[n, 2000+num(n,"b")%48000, num(n,"k")%120, num(n,"d")%60]).sort((a,b)=>b[sortBy]-a[sortBy]);
+  const table = $("table"); table.innerHTML = "";
+  const head = table.insertRow();
+  columns.forEach((t,i)=>{ const th = document.createElement("th"); th.textContent = t+(i===sortBy?" ▼":""); if(i) th.onclick = ()=>{ sortBy = i; statsPage(); }; head.append(th); });
+  rows.forEach(r=>{
+    const tr = table.insertRow();
+    r.forEach((val,i)=>{ const td = tr.insertCell(); if(i) td.textContent = val.toLocaleString("de-DE"); else td.append(skin(val), val); });
+  });
+}
+function playersPage(){
+  const box = $("about"); box.innerHTML = "";
+  const list = about.filter(e=>e[0]);
+  if(!list.length) box.textContent = "Noch keine Einträge.";
+  list.forEach(([name,text])=>{
+    const card = document.createElement("article"), body = document.createElement("div"), h = document.createElement("h2"), p = document.createElement("p");
+    h.textContent = name; p.textContent = text; body.append(h,p); card.append(skin(name,"big"), body); box.append(card);
+  });
+}
+function route(){
+  const page = ["tiers","stats","players"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  ["home","tiers","stats","players"].forEach(id=>$(id).hidden = id!==page);
+  greeters.forEach(v=>{ if(v) v.renderPaused = page!=="home"; });
+  if(page==="stats") statsPage();
+  if(page==="players") playersPage();
+}
+addEventListener("hashchange", ()=>{ route(); scrollTo(0,0); });
+route();
 </script>
 </body>
 </html>
