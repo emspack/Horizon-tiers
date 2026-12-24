@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Minecraft Ranking List</title>
+<title>Horizon Tiers</title>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
@@ -69,12 +69,59 @@ li{grid-template-columns:64px 88px 1fr auto}
 .old{opacity:.55}
 .tier{display:flex;gap:4px}
 #admin .tier button[aria-pressed=true]{background:#9b5cff;color:#14062b}
+.prime{color:#ffd24a;font-weight:600}
+#admin .tier .primesel{width:62px;color:#ffd24a}
+/* Design */
+body{background-color:#07050d;background-image:radial-gradient(ellipse 80% 420px at 50% -80px,#6d28d966,transparent),linear-gradient(#9b5cff0d 1px,transparent 1px),linear-gradient(90deg,#9b5cff0d 1px,transparent 1px);background-size:100% 100%,32px 32px,32px 32px;background-repeat:no-repeat,repeat,repeat}
+.wrap{max-width:1040px}
+header{padding:32px 0 24px}
+h1{font-size:clamp(1.6rem,6vw,2.4rem);letter-spacing:.04em;text-transform:uppercase;margin-right:auto;background:linear-gradient(90deg,#fff,#c084fc 60%,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #8b3dff88)}
+input[type=search],#adminBtn{border-radius:999px;background:#140f24cc;padding:11px 18px}
+#adminBtn:hover,#kind button:hover,#subtabs button:hover{border-color:#9b5cff}
+nav{background:#100b1dcc;border:1px solid #2a1f49;border-radius:16px;padding:6px;gap:4px}
+nav button{border:0;border-radius:11px;padding:10px 16px;transition:background .15s,color .15s}
+nav button:hover{background:#21163d;color:#f1edff}
+nav button[aria-selected=true]{background:linear-gradient(135deg,#9b5cff,#6d28d9);color:#fff;box-shadow:0 4px 18px #7c3aed77}
+nav .mi{width:20px;height:20px}
+#list{gap:10px}
+#list li{background:linear-gradient(100deg,#171029,#0f0a1c);border-radius:16px;transition:transform .15s,border-color .15s,box-shadow .15s}
+#list li:hover,#list li:focus-visible{transform:translateY(-2px);border-color:#9b5cff;box-shadow:0 8px 28px #6d28d955;outline:none}
+#list li.first{background:linear-gradient(100deg,#46208a,#1a0f33 70%);border-color:#d8b4fe;box-shadow:0 0 32px #9b5cff66}
+#list li:nth-child(2){border-color:#c9d1e0aa}
+#list li:nth-child(3){border-color:#d9874aaa}
+#list li:nth-child(2) .pos{background:linear-gradient(160deg,#eef2fa,#8b95aa);color:#141826}
+#list li:nth-child(3) .pos{background:linear-gradient(160deg,#ffb47a,#8a4a22);color:#220f03}
+#list li.first .pos{background:linear-gradient(160deg,#ffe98a,#c084fc);color:#1d0a38}
+.name{font-size:1.2rem;font-weight:800}
+.sub{border:1px solid #ffffff14;background:#06030dbb}
+.rank{background:#06030d99;box-shadow:inset 0 0 14px #9b5cff22;border-radius:12px;padding:8px 14px}
+dialog{border-radius:20px;background:linear-gradient(180deg,#1f1240,#0d0819);box-shadow:0 0 60px #7c3aed66}
+dialog::backdrop{background:#04020ac9;backdrop-filter:blur(6px)}
+#profile h2{font-size:1.6rem;letter-spacing:.03em}
+#profile form{text-align:center}
+.row{border-radius:16px;background:#130d23}
+footer{text-align:center;color:#6f668c;font-size:.75rem;padding-top:32px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.logo{display:flex;align-items:center;gap:14px;margin-right:auto}
+.sunset{width:clamp(56px,14vw,80px);shape-rendering:crispEdges;border-radius:8px;border:2px solid #c084fc;box-shadow:0 0 22px #c026d366}
+.switch{display:flex;justify-content:center;gap:8px;margin:8px 0 14px}
+#profile .switch button[aria-pressed=true]{background:#9b5cff;color:#14062b;font-weight:600}
+#profile .ranks button{font:inherit;font-size:.8rem;color:var(--c);cursor:pointer;text-align:left;min-height:44px}
+#profile .ranks button:hover{border-color:var(--c)}
+.hint{text-align:center;color:#9d92bd;font-size:.75rem;margin-bottom:12px}
+#list.cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#list.cards li{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:8px;text-align:center;padding:14px 10px;position:relative;min-width:0}
+#list.cards .pos{position:absolute;top:0;left:0;margin:0;width:44px;height:34px;font-size:1rem;clip-path:none;border-radius:0 0 12px 0}
+#list.cards li img{width:100px;height:110px;margin-top:14px}
+#list.cards li>div{min-width:0;max-width:100%}
+#list.cards .name{font-size:1rem}
+#list.cards .rank{min-width:0;margin-top:auto;justify-content:center;align-self:stretch}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>Minecraft Ranking List</h1>
+  <div class="logo"><svg class="sunset" viewBox="0 0 16 12" aria-hidden="true"><rect x="0" y="0" width="16" height="1" fill="#2a1158"/><rect x="0" y="1" width="16" height="1" fill="#4c1d95"/><rect x="0" y="2" width="16" height="1" fill="#6d28d9"/><rect x="0" y="3" width="16" height="1" fill="#9333ea"/><rect x="0" y="4" width="16" height="1" fill="#c026d3"/><rect x="0" y="5" width="16" height="1" fill="#db2777"/><rect x="0" y="6" width="16" height="1" fill="#f472b6"/><rect x="6" y="2" width="4" height="1" fill="#fff3a0"/><rect x="5" y="3" width="6" height="1" fill="#ffe066"/><rect x="4" y="4" width="8" height="1" fill="#ffc53d"/><rect x="3" y="5" width="10" height="1" fill="#ff9f43"/><rect x="3" y="6" width="10" height="1" fill="#ff7a45"/><rect x="0" y="7" width="16" height="1" fill="#241046"/><rect x="0" y="8" width="16" height="1" fill="#1c0c38"/><rect x="0" y="9" width="16" height="1" fill="#16092d"/><rect x="0" y="10" width="16" height="1" fill="#100622"/><rect x="0" y="11" width="16" height="1" fill="#0a0418"/><rect x="4" y="7" width="8" height="1" fill="#ff7a45"/><rect x="5" y="8" width="6" height="1" fill="#e8598a"/><rect x="6" y="9" width="4" height="1" fill="#c026d3"/><rect x="7" y="10" width="2" height="1" fill="#9333ea"/></svg><h1>Horizon Tiers</h1></div>
   <input id="search" type="search" placeholder="Spieler suchen" aria-label="Spieler suchen">
   <button id="adminBtn">Admin</button>
 </header>
@@ -90,6 +137,7 @@ li{grid-template-columns:64px 88px 1fr auto}
 <ol id="list"></ol>
 <div id="admin" hidden></div>
 <p id="empty" hidden>Kein Spieler mit diesem Namen gefunden.</p>
+<footer>Horizon Tiers · Minecraft Ranking List</footer>
 </div>
 <script>
 // Spieler: [Name, UHC, Crystal, Diamond SMP, Sword, Spear Mace, Mace, Bow, Creeper, Axe, Pot, LT Cart, HT Cart]. Rang als Wort eintragen, "" = nicht gerankt.
@@ -171,6 +219,13 @@ const best = (p,g) => groups[g].map(m=>[m, p[modes.indexOf(m)+1]]).sort((x,y)=>p
 const total = p => Object.keys(groups).reduce((s,g)=>s+pointsOf(best(p,g)[1]),0);
 let retired = {}; // {Name: [Modes, die retired sind]}
 let legacy = false;
+let prime = {}; // {Name: {Mode: höchster Rang, den die Person je hatte}}
+const primeOf = (name, mode) => (prime[name]||{})[mode] || "";
+// Prime ist nur in der Legacy-Liste sichtbar; bei mehreren Modes der beste
+const primeText = (name, list) => {
+  const top = legacy && list.map(m=>primeOf(name,m)).filter(r=>R[r]).sort((a,b)=>R[b][0]-R[a][0])[0];
+  return top ? `<span class="prime">Prime: ${top}</span>` : "";
+};
 const isRetired = (name, mode) => (retired[name]||[]).includes(mode);
 // In der Active-Liste zählen retired Tiers nicht
 const view = p => legacy ? p : p.map((v,i)=> i && isRetired(p[0], modes[i-1]) ? "" : v);
@@ -180,16 +235,29 @@ function skin(name, cls){
   img.alt = "Skin"; img.className = cls||""; img.onerror = ()=>{ if(urls.length) img.src = urls.shift(); }; img.src = urls.shift();
   return img;
 }
-function showProfile(p){
-  const box = document.getElementById("profile");
-  box.innerHTML = '<h2></h2><div class="ranks">'+modes.map((mode,j)=>{
-    const r = p[j+1], old = isRetired(p[0], mode);
-    return `<div class="sub${old?" old":""}" style="--c:${R[r]?color(r):"#9d92bd"}">${mi(mode)}${R[r]?icon(r):""}${mode}: ${R[r]?r:"–"}${old&&R[r]?" (retired)":""}</div>`;
-  }).join("")+'</div><form method="dialog"><button>Schließen</button></form>';
+function showProfile(p, old = legacy){
+  const box = document.getElementById("profile"), name = p[0];
+  box.innerHTML = '<h2></h2><div class="switch"><button type="button">Active</button><button type="button">Legacy</button></div><div class="ranks"></div><p class="hint">Tippe auf einen Rang, um seine Punkte zu sehen.</p><form method="dialog"><button>Schließen</button></form>';
   const title = box.querySelector("h2");
-  title.textContent = p[0];
-  title.after(skin(p[0], "big"));
-  box.showModal();
+  title.textContent = name;
+  title.after(skin(name, "big"));
+  box.querySelectorAll(".switch button").forEach((b,i)=>{
+    b.setAttribute("aria-pressed", (i===1)===old);
+    b.onclick = ()=>showProfile(p, i===1);
+  });
+  modes.forEach((mode,j)=>{
+    const ret = isRetired(name, mode), r = (!old && ret) ? "" : p[j+1];
+    const top = old ? primeOf(name, mode) : "";
+    const label = `${mi(mode)}${R[r]?icon(r):""}${mode}: ${R[r]?r:"–"}${ret&&R[r]?" (retired)":""}${R[top]?` <span class="prime">Prime: ${top}</span>`:""}`;
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "sub"+(ret&&R[r]?" old":"");
+    b.setAttribute("style", "--c:"+(R[r]?color(r):"#9d92bd"));
+    b.innerHTML = label;
+    let points = false;
+    b.onclick = ()=>{ points = !points; b.innerHTML = points ? `${mi(mode)}${mode}: ${R[r]?R[r][0]:0} Punkte` : label; };
+    box.querySelector(".ranks").append(b);
+  });
+  if(!box.open) box.showModal();
 }
 function render(){
   const group = Object.keys(groups).find(g=>groups[g].includes(current));
@@ -212,6 +280,7 @@ function render(){
   const rows = m<0 ? shown.filter(p=>legacy || total(p)>0 || !(retired[p[0]]||[]).length).sort((a,b)=>total(b)-total(a))
     : shown.filter(p=>R[p[m+1]]).sort((a,b)=>R[b[m+1]][0]-R[a[m+1]][0]);
   list.innerHTML = "";
+  list.className = m<0 ? "" : "cards";
   rows.forEach((p,i)=>{
     const name = p[0], pts = m<0 ? total(p) : R[p[m+1]][0];
     const rank = m>=0 ? p[m+1] : i===0 ? "Champion"
@@ -219,14 +288,14 @@ function render(){
     if(!name.toLowerCase().includes(search.value.trim().toLowerCase())) return;
     const subs = m<0 ? '<div class="subs">'+Object.keys(groups).map(g=>{
       const [mode,r] = best(p,g);
-      return R[r] ? `<span class="sub" style="--c:${color(r)}">${mi(mode)}${icon(r)}${mode}: ${r}</span>`
-        : `<span class="sub" style="--c:#9d92bd">${mi(g)}${g}: –</span>`;
+      return R[r] ? `<span class="sub" style="--c:${color(r)}">${mi(mode)}${icon(r)}${mode}: ${r} ${primeText(name,groups[g])}</span>`
+        : `<span class="sub" style="--c:#9d92bd">${mi(g)}${g}: – ${primeText(name,groups[g])}</span>`;
     }).join("")+'</div>' : "";
     const li = document.createElement("li");
     if(i===0) li.className="first";
     li.innerHTML = `<div class="pos">${i+1}.</div>
       <span></span>
-      <div><div class="name"></div><div class="pts">${pts} Punkte</div>${subs}</div>
+      <div><div class="name"></div><div class="pts">${pts} Punkte ${m<0?"":primeText(name,[current])}</div>${subs}</div>
       <div class="rank" style="--c:${color(rank)}">${icon(rank)}${rank}</div>`;
     li.querySelector("span:not([class])").replaceWith(skin(name));
     li.querySelector(".name").textContent = name;
@@ -237,7 +306,7 @@ function render(){
   });
   document.getElementById("empty").hidden = list.children.length>0;
 }
-const build = () => '{"hash":"'+HASH+'","retired":'+JSON.stringify(retired)+',"players":[\n' + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n]}\n";
+const build = () => '{"hash":"'+HASH+'","prime":'+JSON.stringify(prime)+',"retired":'+JSON.stringify(retired)+',"players":[\n' + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n]}\n";
 let loaded = null; // Stand von data.json beim Öffnen der Seite
 async function load(){
   try {
@@ -245,7 +314,7 @@ async function load(){
     if(!res.ok) return;
     const text = await res.text(), data = JSON.parse(text);
     players.splice(0, players.length, ...data.players);
-    HASH = data.hash; retired = data.retired||{}; loaded = text; render();
+    HASH = data.hash; retired = data.retired||{}; prime = data.prime||{}; loaded = text; render();
   } catch(e){}
 }
 function renderAdmin(){
@@ -280,10 +349,16 @@ function renderAdmin(){
       }, tier);
       tier.lastChild.title = "Retired";
       tier.lastChild.setAttribute("aria-pressed", isRetired(p[0], mode));
+      const ps = document.createElement("select");
+      ps.className = "primesel"; ps.title = "Prime-Rank";
+      ps.add(new Option("P", ""));
+      Object.keys(R).forEach(r=>ps.add(new Option("P: "+r, r, false, r===primeOf(p[0], mode))));
+      ps.onchange = ()=>{ prime[p[0]] = {...prime[p[0]], [mode]: ps.value}; };
+      tier.append(ps);
       label.append(mode, tier);
       row.append(label);
     });
-    button("Löschen", ()=>{ delete retired[p[0]]; players.splice(i,1); renderAdmin(); }, row);
+    button("Löschen", ()=>{ delete retired[p[0]]; delete prime[p[0]]; players.splice(i,1); renderAdmin(); }, row);
     box.append(row);
   });
   button("Spieler hinzufügen", ()=>{
