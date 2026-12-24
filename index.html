@@ -116,7 +116,32 @@ footer{text-align:center;color:#6f668c;font-size:.75rem;padding-top:32px}
 #list.cards li>div{min-width:0;max-width:100%}
 #list.cards .name{font-size:1rem}
 #list.cards .rank{min-width:0;margin-top:auto;justify-content:center;align-self:stretch}
+#list li{grid-template-columns:52px 56px 1fr auto;gap:12px;padding:8px 12px 8px 0}
+#list li .pos{margin:-8px 0}
+#list li img{width:56px;height:60px;margin:0;filter:drop-shadow(0 3px 6px #9b5cff88)}
+#list .name{font-size:1.05rem;line-height:1.2}
+#list .subs{gap:4px;margin-top:5px;align-items:center}
+.chip{display:flex;flex-direction:column;align-items:center;width:30px;padding:2px 0;border:1px solid var(--c);border-radius:8px;background:#06030dbb}
+.chip .mi{width:12px;height:12px;margin:0}
+.chip .icon{width:22px;height:22px}
+.chip i{height:22px;line-height:22px;font-style:normal;color:#6f668c;font-size:.7rem}
+.chip.none{opacity:.55}
+#list .subs .prime{font-size:.7rem}
+@media(max-width:700px){
+  #list li{grid-template-columns:36px 44px 1fr auto;gap:8px;padding:6px 8px 6px 0}
+  #list li .pos{grid-row:auto;margin:-6px 0;font-size:.95rem}
+  #list li img{width:44px;height:48px}
+  #list li>div:not(.pos):not(.rank){grid-column:3;min-width:0}
+  #list .rank{grid-column:4;grid-row:1;justify-self:end;flex-direction:column;gap:0;min-width:0;width:62px;padding:4px 2px;font-size:.6rem;text-align:center}
+  #list .rank .icon{width:30px;height:30px}
+  .pts{font-size:.7rem}
+  .chip{width:22px}
+  .chip .icon{width:18px;height:18px}
+  .chip i{height:18px;line-height:18px}
+}
+.view3d{display:block;margin:8px auto;cursor:grab;touch-action:none}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -231,16 +256,32 @@ const isRetired = (name, mode) => (retired[name]||[]).includes(mode);
 const view = p => legacy ? p : p.map((v,i)=> i && isRetired(p[0], modes[i-1]) ? "" : v);
 function skin(name, cls){
   const img = document.createElement("img"), n = encodeURIComponent(name);
-  const urls = [`https://starlightskins.lunareclipse.studio/render/default/${n}/${cls?"full":"bust"}`, `https://mc-heads.net/body/${n}/300`, `https://minotar.net/armor/body/${n}/200.png`];
+  // Liste: nur Oberkörper. Fenster: ganzer Körper.
+  const urls = cls ? [`https://mc-heads.net/body/${n}/300`, `https://minotar.net/armor/body/${n}/200.png`]
+    : [`https://mineskin.eu/armor/bust/${n}/120.png`, `https://minotar.net/armor/bust/${n}/120.png`];
   img.alt = "Skin"; img.className = cls||""; img.onerror = ()=>{ if(urls.length) img.src = urls.shift(); }; img.src = urls.shift();
   return img;
+}
+let viewer = null;
+// Drehbarer 3D-Skin; wenn er nicht lädt, erscheint das normale Bild
+function skin3d(name){
+  if(viewer){ viewer.dispose(); viewer = null; }
+  if(!window.skinview3d) return skin(name, "big");
+  const canvas = document.createElement("canvas");
+  canvas.className = "view3d";
+  try {
+    viewer = new skinview3d.SkinViewer({canvas, width:220, height:300});
+    viewer.controls.enableZoom = false;
+    viewer.loadSkin("https://mc-heads.net/skin/"+encodeURIComponent(name)).catch(()=>canvas.replaceWith(skin(name, "big")));
+  } catch(e){ return skin(name, "big"); }
+  return canvas;
 }
 function showProfile(p, old = legacy){
   const box = document.getElementById("profile"), name = p[0];
   box.innerHTML = '<h2></h2><div class="switch"><button type="button">Active</button><button type="button">Legacy</button></div><div class="ranks"></div><p class="hint">Tippe auf einen Rang, um seine Punkte zu sehen.</p><form method="dialog"><button>Schließen</button></form>';
   const title = box.querySelector("h2");
   title.textContent = name;
-  title.after(skin(name, "big"));
+  title.after(skin3d(name));
   box.querySelectorAll(".switch button").forEach((b,i)=>{
     b.setAttribute("aria-pressed", (i===1)===old);
     b.onclick = ()=>showProfile(p, i===1);
@@ -280,17 +321,17 @@ function render(){
   const rows = m<0 ? shown.filter(p=>legacy || total(p)>0 || !(retired[p[0]]||[]).length).sort((a,b)=>total(b)-total(a))
     : shown.filter(p=>R[p[m+1]]).sort((a,b)=>R[b[m+1]][0]-R[a[m+1]][0]);
   list.innerHTML = "";
-  list.className = m<0 ? "" : "cards";
+  list.className = "";
   rows.forEach((p,i)=>{
     const name = p[0], pts = m<0 ? total(p) : R[p[m+1]][0];
     const rank = m>=0 ? p[m+1] : i===0 ? "Champion"
       : Object.keys(R).filter(k=>R[k][1]!==null && pts>=R[k][1]).pop();
     if(!name.toLowerCase().includes(search.value.trim().toLowerCase())) return;
-    const subs = m<0 ? '<div class="subs">'+Object.keys(groups).map(g=>{
-      const [mode,r] = best(p,g);
-      return R[r] ? `<span class="sub" style="--c:${color(r)}">${mi(mode)}${icon(r)}${mode}: ${r} ${primeText(name,groups[g])}</span>`
-        : `<span class="sub" style="--c:#9d92bd">${mi(g)}${g}: – ${primeText(name,groups[g])}</span>`;
-    }).join("")+'</div>' : "";
+    const full = view(players.find(q=>q[0]===name));
+    const subs = '<div class="subs">'+Object.keys(groups).filter(g=>m<0 || !groups[g].includes(current)).map(g=>{
+      const [mode,r] = best(full,g), top = primeText(name,groups[g]);
+      return `<span class="chip${R[r]?"":" none"}" style="--c:${R[r]?color(r):"#3a2d5c"}" title="${mode}: ${R[r]?r:"–"}">${mi(mode)}${R[r]?icon(r):"<i>–</i>"}</span>${top}`;
+    }).join("")+'</div>';
     const li = document.createElement("li");
     if(i===0) li.className="first";
     li.innerHTML = `<div class="pos">${i+1}.</div>
