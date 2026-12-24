@@ -73,20 +73,20 @@ dialog div{display:flex;gap:8px;margin-top:12px}
 <p id="empty" hidden>Kein Spieler mit diesem Namen gefunden.</p>
 </div>
 <script>
-const source = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
 // Spieler: [Name, UHC, Crystal, Diamond SMP, Sword, Spear Mace, Mace, Bow, Creeper, Axe, Pot, LT Cart, HT Cart]. Rang als Wort eintragen, "" = nicht gerankt.
 // "Champion" pro Gamemode nur an EINEN Spieler vergeben.
+// Nur Ersatz, falls data.json fehlt. Die echten Ränge stehen in data.json.
 const players = [
-  ["zxler","Champion","Netherite","Amethyst"],
-  ["emspack2","Netherite","Champion","Diamond"],
-  ["Itzrealnoot","Amethyst","Diamond","Champion"],
-  ["average_r_","Diamond","Amethyst","Netherite"],
-  ["Aserblar","Redstone","Redstone","Diamond"],
-  ["Savvycrescent","Gold","Diamond","Gold"],
-  ["baychyt","Lapis","Gold","Redstone"],
-  ["enderchestcraft","Iron","Lapis","Gold"],
-  ["Ozzytiming","Copper","Iron","Iron"],
-  ["Pboybo","Copper","","Copper"]
+  ["zxler", "Champion", "Netherite", "Netherite", "Champion", "Amethyst", "Diamond", "Netherite", "Champion", "Netherite", "Champion", "", ""],
+  ["emspack2", "Netherite", "Champion", "Champion", "Netherite", "Netherite", "Netherite", "Netherite", "Netherite", "Netherite", "Netherite", "", ""],
+  ["Itzrealnoot", "Netherite", "Amethyst", "Netherite", "Netherite", "Champion", "Netherite", "Diamond", "Diamond", "Amethyst", "Amethyst", "", ""],
+  ["average_r_", "Netherite", "Amethyst", "Netherite", "Netherite", "Netherite", "Netherite", "Diamond", "Redstone", "Diamond", "Amethyst", "", ""],
+  ["Aserblar", "Amethyst", "Redstone", "Netherite", "Amethyst", "Netherite", "Netherite", "Redstone", "Redstone", "Diamond", "Redstone", "", ""],
+  ["Savvycrescent", "Redstone", "Amethyst", "Redstone", "Redstone", "Lapis", "Lapis", "", "Redstone", "Redstone", "Redstone", "", ""],
+  ["baychyt", "Diamond", "Redstone", "Amethyst", "Netherite", "Amethyst", "Diamond", "Champion", "Diamond", "Gold", "Netherite", "", ""],
+  ["enderchestcraft", "Iron", "Lapis", "Gold", "Lapis", "Iron", "Iron", "Gold", "Gold", "Lapis", "Lapis", "", ""],
+  ["Ozzytiming", "Copper", "Iron", "Iron", "Redstone", "Redstone", "Gold", "", "Iron", "Lapis", "Gold", "", ""],
+  ["Pboybo", "Iron", "Gold", "Gold", "Lapis", "Redstone", "Gold", "", "Lapis", "Lapis", "Lapis", "", ""]
 ];
 const modes = ["UHC","Crystal","Diamond SMP","Sword","Spear Mace","Mace","Bow","Creeper","Axe","Pot","LT Cart","HT Cart"];
 // Tabs und ihre Unter-Modes. Im Overall zählt pro Tab nur der beste Rang.
@@ -190,9 +190,16 @@ function render(){
   });
   document.getElementById("empty").hidden = list.children.length>0;
 }
-function build(){
-  const data = "const players = [\n" + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n];";
-  return source.replace(/let HASH = "[0-9a-f]{64}";/, ()=>'let HASH = "'+HASH+'";').replace(/const players = \[[\s\S]*?\n\];/, ()=>data);
+const build = () => '{"hash":"'+HASH+'","players":[\n' + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n]}\n";
+let loaded = null; // Stand von data.json beim Öffnen der Seite
+async function load(){
+  try {
+    const res = await fetch("data.json", {cache:"no-store"});
+    if(!res.ok) return;
+    const text = await res.text(), data = JSON.parse(text);
+    players.splice(0, players.length, ...data.players);
+    HASH = data.hash; loaded = text; render();
+  } catch(e){}
 }
 function renderAdmin(){
   const box = document.getElementById("admin");
@@ -237,15 +244,23 @@ function renderAdmin(){
     try { token = localStorage.getItem("ghToken")||""; } catch(e){}
     token = token || (prompt("GitHub-Token:")||"").trim();
     if(!token) return;
-    const url = "https://api.github.com/repos/emspack/Horizon-tiers/contents/index.html";
+    const url = "https://api.github.com/repos/emspack/Horizon-tiers/contents/data.json";
     const headers = { Authorization: "Bearer "+token, Accept: "application/vnd.github+json" };
     try {
       const old = await fetch(url+"?ref=main", {headers, cache:"no-store"});
-      if(!old.ok) throw old.status;
-      const bytes = new TextEncoder().encode(build());
-      const content = btoa(Array.from(bytes, b=>String.fromCharCode(b)).join(""));
-      const res = await fetch(url, {method:"PUT", headers, body: JSON.stringify({message:"Ranks geändert", content, sha:(await old.json()).sha, branch:"main"})});
+      if(!old.ok && old.status!==404) throw old.status;
+      let shaOld;
+      if(old.ok){
+        const file = await old.json();
+        const online = new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,"")), c=>c.charCodeAt(0)));
+        if(online!==loaded) return alert("Nicht gespeichert: Online gibt es einen anderen Stand. Warte ein paar Minuten, lade die Seite neu und ändere dann nochmal.");
+        shaOld = file.sha;
+      }
+      const text = build();
+      const content = btoa(Array.from(new TextEncoder().encode(text), b=>String.fromCharCode(b)).join(""));
+      const res = await fetch(url, {method:"PUT", headers, body: JSON.stringify({message:"Ranks geändert", content, sha:shaOld, branch:"main"})});
       if(!res.ok) throw res.status;
+      loaded = text;
       try { localStorage.setItem("ghToken", token); } catch(e){}
       alert("Gespeichert. In ein paar Minuten ist die Änderung online.");
     } catch(e) {
@@ -253,11 +268,11 @@ function renderAdmin(){
       alert("Nicht gespeichert (Fehler "+(e.message||e)+"). Prüfe den Token und seine Rechte.");
     }
   });
-  button("Neue index.html herunterladen", ()=>{
-    const html = build();
+  button("data.json herunterladen", ()=>{
+    const json = build();
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([html],{type:"text/html"}));
-    a.download = "index.html";
+    a.href = URL.createObjectURL(new Blob([json],{type:"application/json"}));
+    a.download = "data.json";
     a.click();
   });
 }
@@ -281,6 +296,7 @@ document.getElementById("ok").onclick = async e=>{
   render();
 };
 render();
+load();
 </script>
 </body>
 </html>
