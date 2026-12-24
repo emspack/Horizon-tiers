@@ -175,7 +175,7 @@ footer{text-align:center;color:#6f668c;font-size:.75rem;padding-top:32px}
 <footer>Horizon Tiers · Minecraft Ranking List</footer>
 </div>
 <script>
-// Spieler: [Name, UHC, Crystal, Diamond SMP, Sword, Spear Mace, Mace, Bow, Creeper, Axe, Pot, LT Cart, HT Cart]. Rang als Wort eintragen, "" = nicht gerankt.
+// Spieler: [Name, UHC, Crystal, Diamond SMP, Sword, Spear Mace, Mace, Bow, Creeper, Axe, Pot, LT Cart, HT Cart, Netherite Pot, OG Vanilla]. Rang als Wort eintragen, "" = nicht gerankt.
 // "Champion" pro Gamemode nur an EINEN Spieler vergeben.
 // Nur Ersatz, falls data.json fehlt. Die echten Ränge stehen in data.json.
 const players = [
@@ -190,9 +190,9 @@ const players = [
   ["Ozzytiming", "Copper", "Iron", "Iron", "Redstone", "Redstone", "Gold", "", "Iron", "Lapis", "Gold", "", ""],
   ["Pboybo", "Iron", "Gold", "Gold", "Lapis", "Redstone", "Gold", "", "Lapis", "Lapis", "Lapis", "", ""]
 ];
-const modes = ["UHC","Crystal","Diamond SMP","Sword","Spear Mace","Mace","Bow","Creeper","Axe","Pot","LT Cart","HT Cart"];
+const modes = ["UHC","Crystal","Diamond SMP","Sword","Spear Mace","Mace","Bow","Creeper","Axe","Pot","LT Cart","HT Cart","Netherite Pot","OG Vanilla"];
 // Tabs und ihre Unter-Modes. Im Overall zählt pro Tab nur der beste Rang.
-const groups = {"UHC":["UHC","Sword"],"Crystal":["Crystal"],"Diamond SMP":["Diamond SMP"],"Spear Mace":["Spear Mace","Mace"],"Subkits":["Bow","Creeper","Axe","Pot"],"Cart":["LT Cart","HT Cart"]};
+const groups = {"UHC":["UHC","Sword"],"Crystal":["Crystal"],"Diamond SMP":["Diamond SMP"],"Spear Mace":["Spear Mace","Mace"],"Subkits":["Bow","Creeper","Axe","Pot","Netherite Pot","OG Vanilla"],"Cart":["LT Cart","HT Cart"]};
 // Pixel-Icons 8x8: Buchstabe = Farbe
 const C = {r:"#ff4d5e",g:"#ffd24a",w:"#eeeaff",c:"#5ee7e0",b:"#8a5a34",p:"#b57bff",n:"#4ccf5a",k:"#14081f",s:"#9a93ad"};
 const ICONS = {
@@ -209,6 +209,8 @@ const ICONS = {
   "Axe":"...sss..|..ssssb.|..sssbs.|...sbss.|...b....|..b.....|.b......|b.......",
   "Cart":"........|........|s......s|ssssssss|.ssssss.|.ssssss.|.kk..kk.|.kk..kk.",
   "HT Cart":"..ssss..|.s.bb.s.|s..bb..s|wwwbbwww|...bb...|...bb...|..bbbb..|...bb...",
+  "Netherite Pot":"..bbbb..|...ss...|...ss...|..ssss..|.skkkks.|skkpkkks|skkkkkks|.ssssss.",
+  "OG Vanilla":"....b...|...bnn..|.gg.bgg.|gwwggggg|gwgggggg|gggggggg|.gggggg.|..gg.gg.",
   "Pot":"..bbbb..|...ww...|...ww...|..wwww..|.wrrrrw.|wrrwrrrw|wrrrrrrw|.wwwwww."
 };
 ICONS["LT Cart"] = ICONS.Bow;
