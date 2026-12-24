@@ -1,9 +1,10 @@
 <!DOCTYPE html>
-<html lang="de"><head>
+<html lang="de">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minecraft Ranking List</title>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
 body{background:#08060f;color:#f1edff;font-family:Sora,system-ui,sans-serif;background-image:radial-gradient(ellipse at 50% -10%,#3b1a78 0,transparent 55%);background-repeat:no-repeat;min-height:100vh}
@@ -47,6 +48,10 @@ dialog{margin:auto;background:#120d21;color:#f1edff;border:1px solid #9b5cff;bor
 dialog::backdrop{background:#000b}
 dialog div{display:flex;gap:8px;margin-top:12px}
 [hidden]{display:none!important}
+.mi{width:18px;height:18px;shape-rendering:crispEdges;vertical-align:-3px;margin-right:6px}
+#subtabs{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}
+#subtabs button{background:#140f24;border:1px solid #33245c;border-radius:999px;color:#9d92bd;font:inherit;padding:6px 16px;cursor:pointer}
+#subtabs button[aria-selected=true]{background:#9b5cff;color:#14062b;font-weight:600}
 </style>
 </head>
 <body>
@@ -58,41 +63,61 @@ dialog div{display:flex;gap:8px;margin-top:12px}
 </header>
 <dialog id="login"><form method="dialog">
   <label>Admin-Passwort<br><input id="pw" type="password" autocomplete="current-password"></label>
-  <p id="wrong" hidden="">Falsches Passwort.</p>
+  <p id="wrong" hidden>Falsches Passwort.</p>
   <div><button value="ok" id="ok">Öffnen</button><button value="x">Abbrechen</button></div>
 </form></dialog>
 <nav id="tabs" role="tablist"></nav>
+<div id="subtabs" role="tablist"></div>
 <ol id="list"></ol>
-<div id="admin" hidden=""></div>
-<p id="empty" hidden="">Kein Spieler mit diesem Namen gefunden.</p>
+<div id="admin" hidden></div>
+<p id="empty" hidden>Kein Spieler mit diesem Namen gefunden.</p>
 </div>
 <script>
 const source = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
-// Spieler: [Name, UHC, Crystal, Diamond SMP]. Rang als Wort eintragen, "" = nicht gerankt.
+// Spieler: [Name, UHC, Crystal, Diamond SMP, Sword, Spear Mace, Mace, Bow, Creeper, Axe, Pot]. Rang als Wort eintragen, "" = nicht gerankt.
 // "Champion" pro Gamemode nur an EINEN Spieler vergeben.
 const players = [
-  ["zxler","Champion","Netherite","Netherite"],
-  ["emspack2","Netherite","Champion","Champion"],
-  ["Itzrealnoot","Netherite","Amethyst","Netherite"],
-  ["average_r_","Netherite","Amethyst","Netherite"],
-  ["Savvycrescent","Redstone","Diamond","Redstone"],
-  ["baychyt","Diamond","Gold","Diamond"],
-  ["enderchestcraft","Iron","Copper","Gold"],
-  ["Ozzytiming","Iron","Lapis","Gold"],
-  ["Pboybo","Iron","Gold","Gold"],
-  ["Aserblar","Diamond","Redstone","Amethyst"]
+  ["zxler","Champion","Netherite","Amethyst"],
+  ["emspack2","Netherite","Champion","Diamond"],
+  ["Itzrealnoot","Amethyst","Diamond","Champion"],
+  ["average_r_","Diamond","Amethyst","Netherite"],
+  ["Aserblar","Redstone","Redstone","Diamond"],
+  ["Savvycrescent","Gold","Diamond","Gold"],
+  ["baychyt","Lapis","Gold","Redstone"],
+  ["enderchestcraft","Iron","Lapis","Gold"],
+  ["Ozzytiming","Copper","Iron","Iron"],
+  ["Pboybo","Copper","","Copper"]
 ];
-const modes = ["UHC","Crystal","Diamond SMP"];
+const modes = ["UHC","Crystal","Diamond SMP","Sword","Spear Mace","Mace","Bow","Creeper","Axe","Pot"];
+// Tabs und ihre Unter-Modes. Im Overall zählt pro Tab nur der beste Rang.
+const groups = {"UHC":["UHC","Sword"],"Crystal":["Crystal"],"Diamond SMP":["Diamond SMP"],"Spear Mace":["Spear Mace","Mace"],"Subkits":["Bow","Creeper","Axe","Pot"]};
+// Pixel-Icons 8x8: Buchstabe = Farbe
+const C = {r:"#ff4d5e",g:"#ffd24a",w:"#eeeaff",c:"#5ee7e0",b:"#8a5a34",p:"#b57bff",n:"#4ccf5a",k:"#14081f",s:"#9a93ad"};
+const ICONS = {
+  "Overall":"........|.gggggg.|g.gggg.g|.ggggg..|..gggg..|...gg...|...gg...|..gggg..",
+  "UHC":".rr..rr.|rwrrrrrr|rwrrrrrr|rrrrrrrr|.rrrrrr.|..rrrr..|...rr...|........",
+  "Sword":"......cc|.....ccc|....ccc.|b..ccc..|.bccc...|..bc....|.bbbb...|bb..b...",
+  "Crystal":"...pp...|..pwpp..|.pwpppp.|pwpppppp|.pppppp.|..pppp..|...pp...|.ssssss.",
+  "Diamond SMP":"........|..cccc..|.cwcccc.|cwcccccc|.cccccc.|..cccc..|...cc...|........",
+  "Spear Mace":"......ww|.....www|.....ww.|....b...|...b....|..b.....|.b......|b.......",
+  "Mace":"...ssss.|..swsssk|..ssssss|..ssssss|...bsss.|..bb....|.bb.....|bb......",
+  "Subkits":"........|bbbbbbbb|bggggggb|bbbwwbbb|bggwwggb|bggggggb|bbbbbbbb|........",
+  "Bow":"bbbb...w|....b.w.|.....b..|....w.b.|...w..b.|..w....b|.w.....b|w......b",
+  "Creeper":"nnnnnnnn|nkknnkkn|nkknnkkn|nnnkknnn|nnkkkknn|nnkkkknn|nnknnknn|nnnnnnnn",
+  "Axe":"...sss..|..ssssb.|..sssbs.|...sbss.|...b....|..b.....|.b......|b.......",
+  "Pot":"..bbbb..|...ww...|...ww...|..wwww..|.wrrrrw.|wrrwrrrw|wrrrrrrw|.wwwwww."
+};
+const mi = n => '<svg class="mi" viewBox="0 0 8 8" aria-hidden="true">'+ICONS[n].split("|").map((row,y)=>[...row].map((c,x)=>C[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`:"").join("")).join("")+'</svg>';
 // Name: [Punkte im Gamemode, Overall ab ... Punkten, dunkel, mittel, hell]
 const R = {
   Copper:[1,0,"#7a3b22","#d9774a","#ffb48c"],
-  Iron:[2,5,"#6b6b75","#c9c9d1","#ffffff"],
-  Lapis:[3,8,"#172a78","#3457d5","#7fa0ff"],
-  Gold:[4,11,"#9a6a00","#f5c127","#fff08a"],
-  Redstone:[6,16,"#6e0b0b","#e02424","#ff8a7a"],
-  Diamond:[8,21,"#11727a","#35d6d0","#c4fffb"],
-  Amethyst:[10,27,"#4c2285","#9b5cff","#e0c2ff"],
-  Netherite:[13,33,"#1d1719","#4d4246","#a58f96"],
+  Iron:[2,8,"#6b6b75","#c9c9d1","#ffffff"],
+  Lapis:[3,13,"#172a78","#3457d5","#7fa0ff"],
+  Gold:[4,18,"#9a6a00","#f5c127","#fff08a"],
+  Redstone:[6,27,"#6e0b0b","#e02424","#ff8a7a"],
+  Diamond:[8,35,"#11727a","#35d6d0","#c4fffb"],
+  Amethyst:[10,45,"#4c2285","#9b5cff","#e0c2ff"],
+  Netherite:[13,55,"#1d1719","#4d4246","#a58f96"],
   Champion:[16,null,"#6a1fb0","#c084fc","#ffe27a"]
 };
 // Pixel-Icon: Wappen mit Edelstein. Höhere Ränge bekommen Flügel, Spitzen und Krone.
@@ -119,8 +144,20 @@ function icon(name){
 const color = n => n==="Netherite" ? R[n][4] : R[n][3];
 const list = document.getElementById("list"), tabs = document.getElementById("tabs"), search = document.getElementById("search");
 let current = "Overall";
-const total = p => p.slice(1).reduce((s,r)=>s+(R[r]?R[r][0]:0),0);
+const pointsOf = r => R[r] ? R[r][0] : 0;
+const best = (p,g) => groups[g].map(m=>[m, p[modes.indexOf(m)+1]]).sort((x,y)=>pointsOf(y[1])-pointsOf(x[1]))[0];
+const total = p => Object.keys(groups).reduce((s,g)=>s+pointsOf(best(p,g)[1]),0);
 function render(){
+  const group = Object.keys(groups).find(g=>groups[g].includes(current));
+  [...tabs.children].forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===(group||current)));
+  const bar = document.getElementById("subtabs");
+  bar.innerHTML = "";
+  if(group && groups[group].length>1) groups[group].forEach(m=>{
+    const b = document.createElement("button");
+    b.innerHTML = mi(m)+m; b.role = "tab"; b.setAttribute("aria-selected", m===current);
+    b.onclick = ()=>{ current = m; render(); };
+    bar.append(b);
+  });
   const isAdmin = current==="Admin";
   document.getElementById("admin").hidden = !isAdmin;
   list.hidden = search.hidden = isAdmin;
@@ -134,9 +171,10 @@ function render(){
     const rank = m>=0 ? p[m+1] : i===0 ? "Champion"
       : Object.keys(R).filter(k=>R[k][1]!==null && pts>=R[k][1]).pop();
     if(!name.toLowerCase().includes(search.value.trim().toLowerCase())) return;
-    const subs = m<0 ? '<div class="subs">'+modes.map((mode,j)=>{
-      const r = p[j+1];
-      return `<span class="sub" style="--c:${R[r]?color(r):"#9d92bd"}">${R[r]?icon(r):""}${mode}: ${r||"–"}</span>`;
+    const subs = m<0 ? '<div class="subs">'+Object.keys(groups).map(g=>{
+      const [mode,r] = best(p,g);
+      return R[r] ? `<span class="sub" style="--c:${color(r)}">${mi(mode)}${icon(r)}${mode}: ${r}</span>`
+        : `<span class="sub" style="--c:#9d92bd">${mi(g)}${g}: –</span>`;
     }).join("")+'</div>' : "";
     const li = document.createElement("li");
     if(i===0) li.className="first";
@@ -183,7 +221,7 @@ function renderAdmin(){
   });
   button("Spieler hinzufügen", ()=>{
     const name = (prompt("Minecraft-Name:")||"").trim();
-    if(/^\w{1,16}$/.test(name)){ players.push([name,"","",""]); renderAdmin(); }
+    if(/^\w{1,16}$/.test(name)){ players.push([name, ...modes.map(()=>"")]); renderAdmin(); }
   });
   button("Passwort ändern", async ()=>{
     const neu = prompt("Neues Passwort (mindestens 8 Zeichen):")||"";
@@ -220,12 +258,12 @@ function renderAdmin(){
     a.click();
   });
 }
-let HASH = "4631dd1fe10b6dfc250e8aa9f1444d8c2c7aedc33b41ea0c6cad2f0ec97a4700";
+let HASH = "ac9689e2272427085e35b9d3e3e8bed88cb3434828b43b86fc0596cad4c6e270";
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
-["Overall",...modes].forEach(t=>{
+["Overall",...Object.keys(groups)].forEach(t=>{
   const b = document.createElement("button");
-  b.textContent = t; b.role = "tab"; b.setAttribute("aria-selected", t===current);
-  b.onclick = ()=>{ current = t; [...tabs.children].forEach(c=>c.setAttribute("aria-selected", c===b)); render(); };
+  b.innerHTML = mi(t)+t; b.role = "tab"; b.dataset.tab = t;
+  b.onclick = ()=>{ current = t==="Overall" ? t : groups[t][0]; render(); };
   tabs.append(b);
 });
 search.addEventListener("input", render);
@@ -240,4 +278,6 @@ document.getElementById("ok").onclick = async e=>{
   render();
 };
 render();
-</script></body></html>
+</script>
+</body>
+</html>
