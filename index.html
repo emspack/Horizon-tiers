@@ -87,10 +87,10 @@ nav .mi{width:20px;height:20px}
 #list li{background:linear-gradient(100deg,#171029,#0f0a1c);border-radius:16px;transition:transform .15s,border-color .15s,box-shadow .15s}
 #list li:hover,#list li:focus-visible{transform:translateY(-2px);border-color:#9b5cff;box-shadow:0 8px 28px #6d28d955;outline:none}
 #list li.first{background:linear-gradient(100deg,#46208a,#1a0f33 70%);border-color:#d8b4fe;box-shadow:0 0 32px #9b5cff66}
-#list li:nth-child(2){border-color:#c9d1e0aa}
-#list li:nth-child(3){border-color:#d9874aaa}
-#list li:nth-child(2) .pos{background:linear-gradient(160deg,#eef2fa,#8b95aa);color:#141826}
-#list li:nth-child(3) .pos{background:linear-gradient(160deg,#ffb47a,#8a4a22);color:#220f03}
+#list li.second{border-color:#c9d1e0aa}
+#list li.third{border-color:#d9874aaa}
+#list li.second .pos{background:linear-gradient(160deg,#eef2fa,#8b95aa);color:#141826}
+#list li.third .pos{background:linear-gradient(160deg,#ffb47a,#8a4a22);color:#220f03}
 #list li.first .pos{background:linear-gradient(160deg,#ffe98a,#c084fc);color:#1d0a38}
 .name{font-size:1.2rem;font-weight:800}
 .sub{border:1px solid #ffffff14;background:#06030dbb}
@@ -147,6 +147,9 @@ footer{text-align:center;color:#6f668c;font-size:.75rem;padding-top:32px}
 #list li img{filter:saturate(1.3) contrast(1.12) brightness(1.05) drop-shadow(-2px 0 3px #ff9f43aa) drop-shadow(2px 2px 6px #9b5cffaa);animation:idle 3.5s ease-in-out infinite;transform-origin:bottom}
 @keyframes idle{50%{transform:translateY(-2px) rotate(.8deg)}}
 @media(prefers-reduced-motion:reduce){#list li img{animation:none}}
+#list li.god{background:linear-gradient(100deg,#5c4300,#1c1404 70%);border-color:#ffd24a;box-shadow:0 0 34px #ffc52788}
+#list li.god .pos{background:linear-gradient(160deg,#fff3a0,#e0a100);color:#2b1d00}
+#list li.god .name,#list li.god .rank{color:#ffd24a}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -326,6 +329,40 @@ function showProfile(p, old = legacy){
   });
   if(!box.open) box.showModal();
 }
+// God: fester Sonderrang, nur in Overall + Legacy sichtbar
+const GOD = "NikiXXX";
+const godIcon = () => icon("Champion").replace(/#6a1fb0/g,"#9a6a00").replace(/#c084fc/g,"#ffc527").replace('aria-label="Champion"','aria-label="God"');
+function showGod(){
+  const box = document.getElementById("profile");
+  box.innerHTML = '<button type="button" class="x" aria-label="Schließen">✕</button><h2></h2><div class="ranks"></div><p class="hint">Tippe auf einen Rang, um seine Punkte zu sehen.</p>';
+  const title = box.querySelector("h2");
+  title.textContent = GOD;
+  title.after(skin3d(GOD));
+  box.querySelector(".x").onclick = ()=>box.close();
+  modes.forEach(mode=>{
+    const label = mi(mode)+godIcon()+mode+": God";
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "sub"; b.setAttribute("style","--c:#ffc527");
+    b.innerHTML = label;
+    let points = false;
+    b.onclick = ()=>{ points = !points; b.innerHTML = points ? mi(mode)+mode+": ∞ Punkte" : label; };
+    box.querySelector(".ranks").append(b);
+  });
+  box.showModal();
+}
+function addGod(){
+  if(!GOD.toLowerCase().includes(search.value.trim().toLowerCase())) return;
+  const li = document.createElement("li");
+  li.className = "god"; li.tabIndex = 0;
+  const chips = Object.keys(groups).map(g=>`<span class="chip" style="--c:#ffc527" title="${g}: God">${mi(g)}${godIcon()}</span>`).join("");
+  li.innerHTML = `<div class="pos">♛</div><span></span>
+    <div><div class="name">${GOD}</div><div class="pts">∞ Punkte</div><div class="subs">${chips}</div></div>
+    <div class="rank" style="--c:#ffc527">${godIcon()}God</div>`;
+  li.querySelector("span:not([class])").replaceWith(skin(GOD));
+  li.onclick = showGod;
+  li.onkeydown = e=>{ if(e.key==="Enter") showGod(); };
+  list.append(li);
+}
 function render(){
   const group = Object.keys(groups).find(g=>groups[g].includes(current));
   [...tabs.children].forEach(b=>b.setAttribute("aria-selected", b.dataset.tab===(group||current)));
@@ -348,6 +385,7 @@ function render(){
     : shown.filter(p=>R[p[m+1]]).sort((a,b)=>R[b[m+1]][0]-R[a[m+1]][0]);
   list.innerHTML = "";
   list.className = "";
+  if(m<0 && legacy) addGod();
   rows.forEach((p,i)=>{
     const name = p[0], pts = m<0 ? total(p) : R[p[m+1]][0];
     const rank = m>=0 ? p[m+1] : i===0 ? "Champion"
@@ -359,7 +397,7 @@ function render(){
       return `<span class="chip${R[r]?"":" none"}" style="--c:${R[r]?color(r):"#3a2d5c"}" title="${mode}: ${R[r]?r:"–"}">${mi(mode)}${R[r]?icon(r):"<i>–</i>"}</span>${top}`;
     }).join("")+'</div>';
     const li = document.createElement("li");
-    if(i===0) li.className="first";
+    li.className = ["first","second","third"][i] || "";
     li.innerHTML = `<div class="pos">${i+1}.</div>
       <span></span>
       <div><div class="name"></div><div class="pts">${pts} Punkte ${m<0?"":primeText(name,[current])}</div>${subs}</div>
