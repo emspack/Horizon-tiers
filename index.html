@@ -140,6 +140,9 @@ footer{text-align:center;color:#6f668c;font-size:.75rem;padding-top:32px}
   .chip i{height:18px;line-height:18px}
 }
 .view3d{display:block;margin:8px auto;cursor:grab;touch-action:none}
+#list li img{object-fit:cover;object-position:top}
+#profile .x{position:absolute;top:10px;right:10px;width:40px;height:40px;padding:0;border-radius:50%}
+#profile h2{padding:0 40px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -258,7 +261,7 @@ function skin(name, cls){
   const img = document.createElement("img"), n = encodeURIComponent(name);
   // Liste: nur Oberkörper. Fenster: ganzer Körper.
   const urls = cls ? [`https://mc-heads.net/body/${n}/300`, `https://minotar.net/armor/body/${n}/200.png`]
-    : [`https://mineskin.eu/armor/bust/${n}/120.png`, `https://minotar.net/armor/bust/${n}/120.png`];
+    : [`https://mc-heads.net/body/${n}/right`, `https://minotar.net/armor/bust/${n}/120.png`];
   img.alt = "Skin"; img.className = cls||""; img.onerror = ()=>{ if(urls.length) img.src = urls.shift(); }; img.src = urls.shift();
   return img;
 }
@@ -272,15 +275,17 @@ function skin3d(name){
   try {
     viewer = new skinview3d.SkinViewer({canvas, width:220, height:300});
     viewer.controls.enableZoom = false;
+    viewer.playerObject.rotation.y = 0.5; // schaut leicht nach rechts
     viewer.loadSkin("https://mc-heads.net/skin/"+encodeURIComponent(name)).catch(()=>canvas.replaceWith(skin(name, "big")));
   } catch(e){ return skin(name, "big"); }
   return canvas;
 }
 function showProfile(p, old = legacy){
   const box = document.getElementById("profile"), name = p[0];
-  box.innerHTML = '<h2></h2><div class="switch"><button type="button">Active</button><button type="button">Legacy</button></div><div class="ranks"></div><p class="hint">Tippe auf einen Rang, um seine Punkte zu sehen.</p><form method="dialog"><button>Schließen</button></form>';
+  box.innerHTML = '<button type="button" class="x" aria-label="Schließen">✕</button><h2></h2><div class="switch"><button type="button">Active</button><button type="button">Legacy</button></div><div class="ranks"></div><p class="hint">Tippe auf einen Rang, um seine Punkte zu sehen.</p><form method="dialog"><button>Schließen</button></form>';
   const title = box.querySelector("h2");
   title.textContent = name;
+  box.querySelector(".x").onclick = ()=>box.close();
   title.after(skin3d(name));
   box.querySelectorAll(".switch button").forEach((b,i)=>{
     b.setAttribute("aria-pressed", (i===1)===old);
