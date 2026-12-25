@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horizon Tiers</title>
+<!-- Sperrseite: lädt nichts von Dritten. Die eigentliche Seite (app.html) erst nach Kennwort und Einwilligung. -->
+<link href="fonts/fonts.css" rel="stylesheet">
+<script src="crypto.js"></script>
+<script>
+// Schon freigeschaltet in diesem Tab: direkt weiter
+if(HC.readSession()) location.replace("app.html");
+</script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#2a1158 0%,#0a0712 60%);color:#e9e4ff;font-family:"Nunito","Pixelify Sans",monospace;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:32px 16px 48px}
+.logo{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:8px}
+.logo svg{width:48px;height:36px;image-rendering:pixelated}
+h1{margin:0;color:#fff;text-shadow:0 2px 0 #4c1d95}
+.intro{text-align:center;color:#c4b5fd;margin:0 0 24px}
+form{background:#160d2edd;border:2px solid #6d28d9;border-radius:14px;padding:20px;display:grid;gap:14px}
+label{display:block}
+input[type=password]{width:100%;margin-top:6px;padding:10px 12px;font:inherit;color:#fff;background:#0a0712;border:2px solid #4c1d95;border-radius:8px}
+input[type=password]:focus{outline:none;border-color:#b57bff}
+.consent{display:flex;gap:10px;align-items:flex-start}
+.consent input{margin-top:4px;width:18px;height:18px;accent-color:#9b5cff;flex:none}
+#privacy{max-height:45vh;overflow:auto;background:#0a0712;border:1px solid #4c1d95;border-radius:8px;padding:4px 16px;font-size:.9rem}
+#privacy h1{font-size:1.2rem;color:#d8b4fe;margin-top:12px}
+#privacy h2{font-size:1rem;color:#c4b5fd;margin:1.4em 0 .3em}
+a{color:#b57bff}
+button{font:inherit;font-weight:800;color:#fff;padding:12px;background:linear-gradient(135deg,#9b5cff,#5b21b6);border:2px solid #d8b4fe;border-radius:10px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+#error{color:#ff8a95;margin:0}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><svg viewBox="0 0 16 12" aria-hidden="true"><rect x="0" y="0" width="16" height="1" fill="#2a1158"/><rect x="0" y="1" width="16" height="1" fill="#4c1d95"/><rect x="0" y="2" width="16" height="1" fill="#6d28d9"/><rect x="0" y="3" width="16" height="1" fill="#9333ea"/><rect x="0" y="4" width="16" height="1" fill="#c026d3"/><rect x="0" y="5" width="16" height="1" fill="#db2777"/><rect x="0" y="6" width="16" height="1" fill="#f472b6"/><rect x="6" y="2" width="4" height="1" fill="#fff3a0"/><rect x="5" y="3" width="6" height="1" fill="#ffe066"/><rect x="4" y="4" width="8" height="1" fill="#ffc53d"/><rect x="3" y="5" width="10" height="1" fill="#ff9f43"/><rect x="3" y="6" width="10" height="1" fill="#ff7a45"/><rect x="0" y="7" width="16" height="1" fill="#241046"/><rect x="0" y="8" width="16" height="1" fill="#1c0c38"/><rect x="0" y="9" width="16" height="1" fill="#16092d"/><rect x="0" y="10" width="16" height="1" fill="#100622"/><rect x="0" y="11" width="16" height="1" fill="#0a0418"/><rect x="4" y="7" width="8" height="1" fill="#ff7a45"/><rect x="5" y="8" width="6" height="1" fill="#e8598a"/><rect x="6" y="9" width="4" height="1" fill="#c026d3"/><rect x="7" y="10" width="2" height="1" fill="#9333ea"/></svg><h1>Horizon SMP</h1></div>
+  <p class="intro">Diese Seite ist nur für die Horizon-Community. Bitte gib das gemeinsame Kennwort ein und lies die Datenschutzhinweise.</p>
+  <form id="gate">
+    <label>Kennwort<input id="pw" type="password" autocomplete="current-password" required></label>
+    <div id="privacy" tabindex="0" aria-label="Datenschutzhinweise"><p>Datenschutzhinweise werden geladen … <a href="datenschutz.html" target="_blank">Datenschutzhinweise öffnen</a></p></div>
+    <label class="consent"><input id="consent" type="checkbox"><span>Ich habe die Datenschutzhinweise gelesen und willige ein, dass beim Anzeigen von Skins und Serverstatus Daten an mc-heads.net, minotar.net und mcsrvstat.us übertragen werden.</span></label>
+    <p id="error" role="alert" hidden></p>
+    <button id="open" type="submit" disabled>Seite öffnen</button>
+  </form>
+</main>
+<script>
+const pw = document.getElementById("pw"), consent = document.getElementById("consent"), btn = document.getElementById("open"), error = document.getElementById("error");
+const update = () => { btn.disabled = !(pw.value && consent.checked); };
+pw.addEventListener("input", update); consent.addEventListener("change", update);
+const fail = text => { error.textContent = text; error.hidden = false; btn.textContent = "Seite öffnen"; update(); };
+
+// Datenschutzhinweise aus datenschutz.html übernehmen (eine Quelle für den Text)
+fetch("datenschutz.html", {cache:"no-store"}).then(r => r.ok ? r.text() : Promise.reject(r.status)).then(html => {
+  const main = new DOMParser().parseFromString(html, "text/html").querySelector("main");
+  main.querySelectorAll('a[href="index.html"]').forEach(a => a.closest("p").remove()); // Zurück-Link
+  main.querySelectorAll('a[href^="http"]').forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+  document.getElementById("privacy").replaceChildren(...main.childNodes);
+}).catch(() => {});
+
+document.getElementById("gate").addEventListener("submit", async e => {
+  e.preventDefault();
+  if(!consent.checked) return;
+  error.hidden = true; btn.disabled = true; btn.textContent = "Prüfe …";
+  let file;
+  try {
+    const res = await fetch("data.enc", {cache:"no-store"});
+    if(!res.ok) throw res.status;
+    file = await res.text();
+  } catch(x){ return fail("Die Daten konnten nicht geladen werden. Bitte später erneut versuchen."); }
+  try {
+    const access = await HC.open(pw.value, file);
+    await HC.saveSession(access, new Date().toISOString());
+    location.replace("app.html");
+  } catch(x){ pw.select(); fail("Falsches Kennwort."); }
+});
+</script>
+</body>
+</html>

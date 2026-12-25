@@ -5,6 +5,11 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horizon Tiers</title>
+<script>
+// Nur mit Freigabe (Kennwort + bestätigte Datenschutzhinweise) aus index.html, sonst sofort dorthin
+try { if(!JSON.parse(sessionStorage.getItem("horizonAccess")||"null")) location.replace("index.html"); } catch(e){ location.replace("index.html"); }
+</script>
+<script src="crypto.js"></script>
 <!-- Schriften lokal (keine Verbindung zu Google). Nunito nur für Ziffern, alles andere Pixelify Sans -->
 <link href="fonts/fonts.css" rel="stylesheet">
 <style>
@@ -103,7 +108,7 @@ dialog::backdrop{background:#04020ac9;backdrop-filter:blur(6px)}
 #profile form{text-align:center}
 .row{border-radius:16px;background:#130d23}
 footer{text-align:center;color:#6f668c;font-size:.75rem;padding-top:32px}
-footer a,.legal{color:#8f86ad}
+footer a,.legal,.legal a{color:#8f86ad}
 #home>.legal{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:.7rem;z-index:2;text-shadow:1px 1px 2px #000}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .logo{display:flex;align-items:center;gap:14px;margin-right:auto}
@@ -307,7 +312,7 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
   <canvas id="world" width="200" height="130" aria-hidden="true"></canvas>
   <div class="title"><span id="homelogo"></span><h1>Horizon SMP</h1><div id="online" hidden></div><p>Survival · PvP · Community</p></div>
   <nav class="menu"><a href="#tiers" data-i="Sword"><b>Horizon Tiers</b><small>Die PvP-Rangliste</small></a><a href="#stats" data-i="Custom SMP"><b>Horizon Stats</b><small>Alle Seasons</small></a><a href="#players" data-i="Overall"><b>Players</b><small>Wer spielt bei uns?</small></a></nav>
-  <a class="legal" href="datenschutz.html">Datenschutz</a>
+  <span class="legal"><a href="datenschutz.html">Datenschutz</a> · <a href="index.html" data-logout>Abmelden</a></span>
 </section>
 <section id="stats" class="wrap" hidden>
   <a class="back" href="#home">← Start</a><h1>Horizon Stats</h1>
@@ -339,24 +344,13 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 <ol id="list"></ol>
 <div id="admin" hidden></div>
 <p id="empty" hidden>Kein Spieler mit diesem Namen gefunden.</p>
-<footer>Horizon Tiers · Minecraft Ranking List · <a href="datenschutz.html">Datenschutz</a></footer>
+<footer>Horizon Tiers · Minecraft Ranking List · <a href="datenschutz.html">Datenschutz</a> · <a href="index.html" data-logout>Abmelden</a></footer>
 </div>
 <script>
 // Spieler: [Name, UHC, Crystal, Diamond SMP, Sword, Spear Mace, Mace, Bow, Creeper, Axe, Pot, LT Cart, HT Cart, Netherite Pot, OG Vanilla, Custom SMP]. Rang als Wort eintragen, "" = nicht gerankt.
 // "Champion" pro Gamemode nur an EINEN Spieler vergeben.
-// Nur Ersatz, falls data.json fehlt. Die echten Ränge stehen in data.json.
-const players = [
-  ["zxler", "Champion", "Netherite", "Netherite", "Champion", "Amethyst", "Diamond", "Netherite", "Champion", "Netherite", "Champion", "", ""],
-  ["emspack2", "Netherite", "Champion", "Champion", "Netherite", "Netherite", "Netherite", "Netherite", "Netherite", "Netherite", "Netherite", "", ""],
-  ["Itzrealnoot", "Netherite", "Amethyst", "Netherite", "Netherite", "Champion", "Netherite", "Diamond", "Diamond", "Amethyst", "Amethyst", "", ""],
-  ["average_r_", "Netherite", "Amethyst", "Netherite", "Netherite", "Netherite", "Netherite", "Diamond", "Redstone", "Diamond", "Amethyst", "", ""],
-  ["Aserblar", "Amethyst", "Redstone", "Netherite", "Amethyst", "Netherite", "Netherite", "Redstone", "Redstone", "Diamond", "Redstone", "", ""],
-  ["Savvycrescent", "Redstone", "Amethyst", "Redstone", "Redstone", "Lapis", "Lapis", "", "Redstone", "Redstone", "Redstone", "", ""],
-  ["baychyt", "Diamond", "Redstone", "Amethyst", "Netherite", "Amethyst", "Diamond", "Champion", "Diamond", "Gold", "Netherite", "", ""],
-  ["enderchestcraft", "Iron", "Lapis", "Gold", "Lapis", "Iron", "Iron", "Gold", "Gold", "Lapis", "Lapis", "", ""],
-  ["Ozzytiming", "Copper", "Iron", "Iron", "Redstone", "Redstone", "Gold", "", "Iron", "Lapis", "Gold", "", ""],
-  ["Pboybo", "Iron", "Gold", "Gold", "Lapis", "Redstone", "Gold", "", "Lapis", "Lapis", "Lapis", "", ""]
-];
+// Die Ränge stehen verschlüsselt in data.enc und werden nach dem Laden hier eingetragen.
+const players = [];
 const modes = ["UHC","Crystal","Diamond SMP","Sword","Spear Mace","Mace","Bow","Creeper","Axe","Pot","LT Cart","HT Cart","Netherite Pot","OG Vanilla","Custom SMP"];
 // Tabs und ihre Unter-Modes. Im Overall zählt pro Tab nur der beste Rang.
 const groups = {"UHC":["UHC","Sword"],"Crystal":["Crystal"],"Diamond SMP":["Diamond SMP"],"Spear Mace":["Spear Mace","Mace"],"Subkits":["Bow","Creeper","Axe","Pot","Netherite Pot","OG Vanilla","Custom SMP"],"Cart":["LT Cart","HT Cart"]};
@@ -586,16 +580,27 @@ function render(){
   document.getElementById("empty").hidden = list.children.length>0;
 }
 const build = () => '{"hash":"'+HASH+'","server":'+JSON.stringify(server)+',"about":'+JSON.stringify(about)+',"prime":'+JSON.stringify(prime)+',"retired":'+JSON.stringify(retired)+',"players":[\n' + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n]}\n";
-let missing = false; // data.json nicht erreichbar -> Beispiele zeigen
-let loaded = null; // Stand von data.json beim Öffnen der Seite
+let missing = false; // data.enc nicht erreichbar
+let loaded = null; // Stand der Daten (Klartext) beim Öffnen der Seite
+let access = null; // Schlüssel zum gemeinsamen Kennwort: {key, salt, iter}
+let loadedAccess = null; // Schlüssel, mit dem der geladene Stand verschlüsselt ist
 async function load(){
   try {
-    const res = await fetch("data.json", {cache:"no-store"});
+    access = loadedAccess = await HC.loadSession();
+    if(!access) return HC.logout();
+    const res = await fetch("data.enc", {cache:"no-store"});
     if(!res.ok) throw res.status;
-    const text = await res.text(), data = JSON.parse(text);
+    let text;
+    try { text = await HC.decrypt(access.key, await res.text()); }
+    catch(e){ return HC.logout(); } // z. B. Kennwort inzwischen geändert: neu anmelden
+    const data = JSON.parse(text);
     players.splice(0, players.length, ...data.players);
     HASH = data.hash; retired = data.retired||{}; prime = data.prime||{}; about = data.about||[]; server = data.server||""; loaded = text; render(); if(typeof route==="function") route();
-  } catch(e){ missing = true; if(typeof route==="function") route(); }
+  } catch(e){
+    missing = true;
+    document.getElementById("empty").textContent = "Daten konnten nicht geladen werden. Bitte später neu laden.";
+    render(); if(typeof route==="function") route();
+  }
 }
 function renderAdmin(){
   const box = document.getElementById("admin");
@@ -651,6 +656,13 @@ function renderAdmin(){
     HASH = await makeHash(neu);
     alert("Geändert. Jetzt noch online speichern.");
   });
+  button("Gemeinsames Kennwort ändern", async ()=>{
+    const neu = prompt("Neues gemeinsames Kennwort für alle (mindestens 12 Zeichen):")||"";
+    if(neu.length<12) return alert("Nicht geändert: zu kurz.");
+    if(prompt("Neues gemeinsames Kennwort wiederholen:")!==neu) return alert("Nicht geändert: Eingaben stimmen nicht überein.");
+    access = await HC.create(neu);
+    alert("Geändert. Jetzt noch online speichern. Danach gilt nur noch das neue Kennwort.");
+  });
   const address = document.createElement("input");
   address.placeholder = "Serveradresse für die Startseite, z. B. play.meinserver.de:25565";
   address.value = server; address.oninput = ()=>{ server = address.value.trim(); };
@@ -694,7 +706,7 @@ function renderAdmin(){
     try { token = sessionStorage.getItem("ghToken")||""; } catch(e){}
     token = token || (prompt("GitHub-Token:")||"").trim();
     if(!token) return;
-    const url = "https://api.github.com/repos/emspack/Horizon-tiers/contents/data.json";
+    const url = "https://api.github.com/repos/emspack/Horizon-tiers/contents/data.enc";
     const headers = { Authorization: "Bearer "+token, Accept: "application/vnd.github+json" };
     try {
       const old = await fetch(url+"?ref=main", {headers, cache:"no-store"});
@@ -703,14 +715,17 @@ function renderAdmin(){
       if(old.ok){
         const file = await old.json();
         const online = new TextDecoder().decode(Uint8Array.from(atob(file.content.replace(/\s/g,"")), c=>c.charCodeAt(0)));
-        if(online!==loaded) return alert("Nicht gespeichert: Online gibt es einen anderen Stand. Warte ein paar Minuten, lade die Seite neu und ändere dann nochmal.");
+        let plain = null;
+        try { plain = await HC.decrypt(loadedAccess.key, online); } catch(x){}
+        if(plain!==loaded) return alert("Nicht gespeichert: Online gibt es einen anderen Stand. Warte ein paar Minuten, lade die Seite neu und ändere dann nochmal.");
         shaOld = file.sha;
       }
       const text = build();
-      const content = btoa(Array.from(new TextEncoder().encode(text), b=>String.fromCharCode(b)).join(""));
+      const content = btoa(await HC.encrypt(access, text)); // verschlüsselt, Ergebnis ist reines ASCII
       const res = await fetch(url, {method:"PUT", headers, body: JSON.stringify({message:"Ranks geändert", content, sha:shaOld, branch:"main"})});
       if(!res.ok) throw res.status;
-      loaded = text;
+      loaded = text; loadedAccess = access;
+      await HC.saveSession(access); // neues gemeinsames Kennwort gilt ab jetzt auch in diesem Tab
       try { sessionStorage.setItem("ghToken", token); } catch(e){} // nur für diesen Tab, wird beim Schließen gelöscht
       alert("Gespeichert. In ein paar Minuten ist die Änderung online.");
     } catch(e) {
@@ -726,7 +741,7 @@ function renderAdmin(){
     a.click();
   });
 }
-let HASH = "ac9689e2272427085e35b9d3e3e8bed88cb3434828b43b86fc0596cad4c6e270";
+let HASH = ""; // kommt verschlüsselt aus data.enc
 const hex = a => [...new Uint8Array(a)].map(b=>b.toString(16).padStart(2,"0")).join("");
 const sha = async t => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
 // Passwort-Hash: "pbkdf2$Iterationen$Salt$Hash" (gesalzen und langsam, erschwert Durchprobieren).
@@ -826,10 +841,8 @@ async function statsPage(){
     if(res.ok) data = await res.json();
   } catch(e){}
   if(wanted!==season) return;
-  const demo = missing && !Object.keys(data).length;
-  if(demo) players.forEach((p,i)=>{ data[p[0]] = [48000-i*4100+wanted*700, 120-i*11+wanted*3, 12+i*4+wanted]; });
   const rows = Object.entries(data).map(([n,v])=>[n,...v]).sort((a,b)=>b[sortBy]-a[sortBy]);
-  note.textContent = demo ? "Beispielwerte, weil noch keine Daten geladen sind." : rows.length ? "" : "Noch keine Stats für diese Season.";
+  note.textContent = rows.length ? "" : "Noch keine Stats für diese Season.";
   table.innerHTML = "";
   if(!rows.length) return;
   const head = table.insertRow();
@@ -869,9 +882,7 @@ function decorate(card, role){
 function playersPage(){
   const box = $("about"); box.innerHTML = "";
   const top = topThree();
-  const examples = [["zxler","Beispiel: Gründer des Servers.",[["Owner","rot"]]],["emspack2","Beispiel: kümmert sich um den Server.",[["Admin","rot"]]],
-    ["Itzrealnoot","Beispiel: herrscht über Horizon.",[["Kaiser","gold"]]],["NikiXXX","Beispiel: unbesiegbar.",[["God","gold"]]],["average_r_","Beispiel: fliegt verdächtig oft.",[["Hacker","lila"]]]];
-  const entries = missing && !about.length ? examples : about.filter(e=>e[0]);
+  const entries = about.filter(e=>e[0]);
   const same = (x,y)=>x.toLowerCase()===y.toLowerCase();
   // Top 3 erscheinen auch ohne eigenen Eintrag
   top.forEach(t=>{ if(!entries.some(e=>same(e[0],t.name))) entries.push([t.name,""]); });
@@ -907,7 +918,7 @@ function playersPage(){
 async function serverStatus(){
   const box = $("online");
   const show = (text, on)=>{ box.hidden = false; box.className = on ? "on" : ""; box.textContent = text; };
-  if(!server){ if(missing) show("Beispiel: 7 / 20 Spieler online", true); else box.hidden = true; return; }
+  if(!server){ box.hidden = true; return; }
   try {
     const data = await (await fetch("https://api.mcsrvstat.us/3/"+encodeURIComponent(server))).json();
     if(data.online) show(`${data.players.online} / ${data.players.max} Spieler online`, true);
@@ -923,6 +934,7 @@ function route(){
   if(page==="home") serverStatus();
 }
 addEventListener("hashchange", ()=>{ route(); scrollTo(0,0); });
+document.querySelectorAll("[data-logout]").forEach(a=>a.onclick = e=>{ e.preventDefault(); HC.logout(); });
 route();
 </script>
 </body>
