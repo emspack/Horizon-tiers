@@ -198,6 +198,67 @@ td img{width:32px;height:34px;object-fit:cover;object-position:top;vertical-alig
 .tag .icon{width:22px;height:22px}
 #admin .tagbtn{color:var(--c);border-color:var(--c)}
 #admin .tagbtn[aria-pressed=true]{background:var(--c);color:#14062b;font-weight:800}
+#about article{position:relative;overflow:hidden}
+#about article.style-custom{border-color:var(--c);box-shadow:0 0 18px -6px var(--c)}
+#about article.style-admin{border:2px solid #ff4d5e;background:linear-gradient(110deg,#3d0b14,#140a14 60%);box-shadow:0 0 20px -6px #ff4d5e}
+#about article.style-owner{border:2px solid #ff4d5e;background:repeating-linear-gradient(135deg,#ff4d5e14 0 12px,transparent 12px 24px),linear-gradient(110deg,#5c0a18,#17070c 70%);box-shadow:0 0 34px -4px #ff4d5e}
+#about article.style-hacker{border:2px dashed #b57bff;border-radius:4px;background:repeating-linear-gradient(0deg,#b57bff1c 0 1px,transparent 1px 4px),#0b0414;font-family:ui-monospace,monospace}
+#about .style-hacker h2{text-shadow:2px 0 #ff2bd6,-2px 0 #2bfff2}
+#about article.style-kaiser{border:4px double #ffd24a;background:linear-gradient(110deg,#4a3600,#1a1204 65%);box-shadow:0 0 28px -6px #ffd24a}
+#about .style-kaiser h2::before{content:"♚ ";color:#ffd24a}
+#about article.style-god{border:2px solid #fff3a0;background:linear-gradient(110deg,#6b4e00,#2b1f00,#8a6a00,#1c1404);background-size:300% 100%;animation:shine 6s ease-in-out infinite;box-shadow:0 0 44px #ffc527aa}
+#about .style-god h2{color:#ffe27a;text-shadow:0 0 14px #ffc527}
+#about .style-god h2::before{content:"♛ "}
+@keyframes shine{50%{background-position:100% 0}}
+@media(prefers-reduced-motion:reduce){#about article.style-god{animation:none}}
+#about{gap:30px;padding-top:14px}
+#about article[class^="style-"]{overflow:visible;padding:22px 14px}
+#about article>img,#about article>div:not(.win){position:relative;z-index:1}
+.emblem{position:absolute;top:-22px;right:18px;width:54px;height:54px;filter:drop-shadow(0 0 8px currentColor);z-index:2}
+.corner{position:absolute;width:26px;height:26px;border:4px solid currentColor;pointer-events:none}
+.corner.a{left:-7px;top:-7px;border-right:0;border-bottom:0}
+.corner.b{right:-7px;bottom:-7px;border-left:0;border-top:0}
+#about .style-owner,#about .style-admin{color:#ff4d5e}
+#about .style-kaiser{color:#ffd24a}
+#about .style-god{color:#ffe27a}
+#about article.style-owner{border-radius:4px 30px 4px 30px}
+#about article.style-admin{border-radius:6px 6px 34px 34px}
+#about article.style-admin::before{content:"";position:absolute;inset:6px;border:1px solid #ff4d5e66;border-radius:3px 3px 28px 28px;pointer-events:none}
+#about article.style-kaiser{border-radius:28px 28px 8px 8px}
+#about article.style-kaiser::before{content:"◆ ◇ ◆ ◇ ◆";position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);background:#1a1204;padding:0 10px;white-space:nowrap;font-size:.75rem}
+#about article.style-god{border-radius:40px 8px}
+#about article.style-god::after{content:"✦　✧　✦";position:absolute;right:20px;bottom:8px;animation:twinkle 2s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.25}}
+#about article.style-hacker{padding-bottom:96px;color:#d9b8ff;animation:jitter 3.2s steps(1) infinite}
+@keyframes jitter{0%,90%,100%{transform:none;box-shadow:0 0 18px -6px #b57bff}92%{transform:translateX(-4px) skewX(2deg);box-shadow:6px 0 0 #2bfff255,-6px 0 0 #ff2bd655}95%{transform:translateX(3px);box-shadow:-4px 0 0 #2bfff255,4px 0 0 #ff2bd655}}
+.win{position:absolute;width:32%;min-width:96px;bottom:10px;background:#0b0414f2;border:1px solid #b57bff;box-shadow:3px 3px 0 #ff2bd677,-3px -3px 0 #2bfff255;font:.65rem ui-monospace,monospace;z-index:2;animation:popup 6s steps(8) infinite;pointer-events:none}
+.win b{display:flex;justify-content:space-between;background:#b57bff;color:#14062b;padding:2px 5px;white-space:nowrap;overflow:hidden}
+.win em{display:block;padding:12px 5px;font-style:normal;color:#7dffb0;white-space:nowrap;overflow:hidden}
+.win.w0{left:2%}
+.win.w1{left:34%;bottom:26px;animation-delay:-4s}
+.win.w2{right:2%;animation-delay:-2s}
+@keyframes popup{0%{transform:scale(0);opacity:0}8%{transform:scale(1.15);opacity:1}12%,70%{transform:scale(1);opacity:1}72%{transform:translateX(8px) skewX(12deg)}78%,100%{transform:scale(0);opacity:0}}
+@media(prefers-reduced-motion:reduce){#about article,#about article::after,.win{animation:none!important}}
+.swirl{position:absolute;width:42%;max-width:150px;pointer-events:none;filter:drop-shadow(0 0 4px currentColor);z-index:0}
+.swirl.tl{left:-8px;top:-10px}
+.swirl.tr{right:-8px;top:-10px;transform:scaleX(-1)}
+.swirl.bl{left:-8px;bottom:-10px;transform:scaleY(-1)}
+.swirl.br{right:-8px;bottom:-10px;transform:scale(-1)}
+#about .style-kaiser .corner,#about .style-god .corner{display:none}
+/* Hacker: leuchtender Leiterbahn-Rand */
+#about article.style-hacker{border:0;border-radius:0;clip-path:polygon(22px 0,calc(100% - 60px) 0,calc(100% - 48px) 8px,100% 8px,100% calc(100% - 22px),calc(100% - 22px) 100%,60px 100%,48px calc(100% - 8px),0 calc(100% - 8px),0 22px);background:#0b0414}
+#about article.style-hacker::before{content:"";position:absolute;inset:0;padding:3px;background:linear-gradient(90deg,#b57bff,#2bfff2,#ff2bd6,#b57bff);background-size:300% 100%;animation:flow 4s linear infinite;clip-path:inherit;pointer-events:none;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+#about article.style-hacker::after{content:"";position:absolute;inset:9px;border:1px dashed #b57bff66;pointer-events:none}
+@keyframes flow{to{background-position:300% 0}}
+@media(prefers-reduced-motion:reduce){#about article.style-hacker::before{animation:none}}
+#about article.place{overflow:visible;padding:22px 14px}
+#about article.place:not([class*="style-"]){border:2px solid var(--p);box-shadow:0 0 0 3px #0a0712,0 0 0 4px var(--p),0 0 24px -4px var(--p)}
+#about article.place .swirl{color:var(--p)}
+/* Admin-Karte mit Platz 1–3: Platzfarbe in die Admin-Form einpassen */
+#about article.style-admin.place .swirl{display:none}
+#about article.style-admin.place::before{border:2px solid var(--p);box-shadow:inset 0 0 12px -4px var(--p)}
+#about article.style-admin.place .emblem{filter:drop-shadow(0 0 3px var(--p)) drop-shadow(0 0 8px var(--p))}
+#about article.style-admin.place .corner{color:var(--p)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -483,15 +544,16 @@ function render(){
   document.getElementById("empty").hidden = list.children.length>0;
 }
 const build = () => '{"hash":"'+HASH+'","about":'+JSON.stringify(about)+',"prime":'+JSON.stringify(prime)+',"retired":'+JSON.stringify(retired)+',"players":[\n' + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n]}\n";
+let missing = false; // data.json nicht erreichbar -> Beispiele zeigen
 let loaded = null; // Stand von data.json beim Öffnen der Seite
 async function load(){
   try {
     const res = await fetch("data.json", {cache:"no-store"});
-    if(!res.ok) return;
+    if(!res.ok) throw res.status;
     const text = await res.text(), data = JSON.parse(text);
     players.splice(0, players.length, ...data.players);
     HASH = data.hash; retired = data.retired||{}; prime = data.prime||{}; about = data.about||[]; loaded = text; render(); if(typeof route==="function") route();
-  } catch(e){}
+  } catch(e){ missing = true; if(typeof route==="function") route(); }
 }
 function renderAdmin(){
   const box = document.getElementById("admin");
@@ -569,8 +631,16 @@ function renderAdmin(){
       const col = (prompt("Farbe: "+Object.keys(COLORS).join(", "), "lila")||"").trim().toLowerCase();
       toggle(label, COLORS[col] ? col : "lila");
     }, row);
+    const move = d => { const j = i+d; if(j<0||j>=about.length) return; [about[i],about[j]] = [about[j],about[i]]; renderAdmin(); };
+    button("▲ Nach oben", ()=>move(-1), row);
+    button("▼ Nach unten", ()=>move(1), row);
     button("Eintrag löschen", ()=>{ about.splice(i,1); renderAdmin(); }, row);
     box.append(row);
+  });
+  button("Top 3 als Einträge hinzufügen (zum Verschieben)", ()=>{
+    players.map(p=>p.map((v,i)=> i && isRetired(p[0], modes[i-1]) ? "" : v)).sort((a,b)=>total(b)-total(a)).slice(0,3)
+      .forEach(p=>{ if(!about.some(e=>e[0].toLowerCase()===p[0].toLowerCase())) about.push([p[0],""]); });
+    renderAdmin();
   });
   button("Eintrag für Players-Seite hinzufügen", ()=>{ about.push(["",""]); renderAdmin(); });
   button("Online speichern", async ()=>{
@@ -700,8 +770,10 @@ async function statsPage(){
     if(res.ok) data = await res.json();
   } catch(e){}
   if(wanted!==season) return;
+  const demo = missing && !Object.keys(data).length;
+  if(demo) players.forEach((p,i)=>{ data[p[0]] = [48000-i*4100+wanted*700, 120-i*11+wanted*3, 12+i*4+wanted]; });
   const rows = Object.entries(data).map(([n,v])=>[n,...v]).sort((a,b)=>b[sortBy]-a[sortBy]);
-  note.textContent = rows.length ? "" : "Noch keine Stats für diese Season.";
+  note.textContent = demo ? "Beispielwerte, weil noch keine Daten geladen sind." : rows.length ? "" : "Noch keine Stats für diese Season.";
   table.innerHTML = "";
   if(!rows.length) return;
   const head = table.insertRow();
@@ -717,9 +789,33 @@ function topThree(){
     .filter(p=>total(p)>0).sort((a,b)=>total(b)-total(a)).slice(0,3)
     .map((p,i)=>({name:p[0], place:i+1, rank: i===0 ? "Champion" : Object.keys(R).filter(k=>R[k][1]!==null && total(p)>=R[k][1]).pop()}));
 }
+// Verzierungen passend zur Rolle
+const EMBLEMS = {
+  owner:'<path d="M3 30 L6 8 L15 19 L24 3 L33 19 L42 8 L45 30Z"/><path d="M5 34h38v6H5z"/><circle cx="24" cy="23" r="4" fill="#fff"/>',
+  admin:'<path d="M24 2 L43 9 V23 Q41 37 24 46 Q7 37 5 23 V9Z"/><path d="M15 23l6 7 13-14" fill="none" stroke="#fff" stroke-width="5"/>',
+  kaiser:'<path d="M24 2l4 8 8-4-2 10 10-1-7 9H11L4 15l10 1-2-10 8 4z"/><path d="M11 27h26v5H11zM8 35h32v6H8z"/>',
+  god:'<ellipse cx="24" cy="8" rx="13" ry="4" fill="none" stroke="currentColor" stroke-width="3"/><path d="M22 24C12 12 4 14 1 18c7 1 6 6 3 8 8 0 6 6 4 8 8 1 13-3 14-10zM26 24c10-12 18-10 21-6-7 1-6 6-3 8-8 0-6 6-4 8-8 1-13-3-14-10z"/><circle cx="24" cy="24" r="5" fill="#fff"/>'
+};
+function decorate(card, role){
+  const key = (role||"").toLowerCase();
+  if(EMBLEMS[key]) card.insertAdjacentHTML("beforeend", `<svg class="emblem" viewBox="0 0 48 48" fill="currentColor" aria-hidden="true">${EMBLEMS[key]}</svg><i class="corner a"></i><i class="corner b"></i>`);
+  // Geschwungene Ranken für Kaiser und God (als "König" zählt auch ein eigener Tag)
+  if(key==="kaiser" || key==="god") card.insertAdjacentHTML("beforeend", ["tl","tr","bl","br"].map(pos=>
+    `<svg class="swirl ${pos}" viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+      <path stroke-width="3" d="M4 68C4 30 12 8 40 6c20-1 28 18 16 26-10 6-20-4-13-11 4-4 9-1 8 2"/>
+      <path stroke-width="2" d="M8 46C22 22 46 40 66 24S98 6 116 10c-8 2-12 10-6 13 5 2 8-4 4-6"/>
+      <path stroke-width="1.5" d="M14 66c2-16 14-22 24-16 8 6 0 15-6 9M60 25c2 10 14 12 18 5 2-6-6-9-8-4"/>
+      <circle cx="90" cy="14" r="2.5" fill="currentColor"/><circle cx="18" cy="18" r="2" fill="currentColor"/>
+    </svg>`).join(""));
+  if(key==="hacker") card.insertAdjacentHTML("beforeend", [["root@horizon","&gt; inject.exe"],["WARNUNG","ACCESS GRANTED"],["error.log","0x1F ▓▒░ 404"]]
+    .map(([t,x],i)=>`<div class="win w${i}" aria-hidden="true"><b>${t}<span>✕</span></b><em>${x}</em></div>`).join(""));
+}
 function playersPage(){
   const box = $("about"); box.innerHTML = "";
-  const top = topThree(), entries = about.filter(e=>e[0]);
+  const top = topThree();
+  const examples = [["zxler","Beispiel: Gründer des Servers.",[["Owner","rot"]]],["emspack2","Beispiel: kümmert sich um den Server.",[["Admin","rot"]]],
+    ["Itzrealnoot","Beispiel: herrscht über Horizon.",[["Kaiser","gold"]]],["NikiXXX","Beispiel: unbesiegbar.",[["God","gold"]]],["average_r_","Beispiel: fliegt verdächtig oft.",[["Hacker","lila"]]]];
+  const entries = missing && !about.length ? examples : about.filter(e=>e[0]);
   const same = (x,y)=>x.toLowerCase()===y.toLowerCase();
   // Top 3 erscheinen auch ohne eigenen Eintrag
   top.forEach(t=>{ if(!entries.some(e=>same(e[0],t.name))) entries.push([t.name,""]); });
@@ -728,9 +824,26 @@ function playersPage(){
     const card = document.createElement("article"), body = document.createElement("div"), h = document.createElement("h2"), line = document.createElement("div"), p = document.createElement("p");
     h.textContent = name; p.textContent = text; line.className = "tags";
     const add = (label, col, html="")=>{ const tag = document.createElement("span"); tag.className = "tag"; tag.style.cssText = "--c:"+col; tag.innerHTML = html; tag.append(label); line.append(tag); };
-    (tags||[]).forEach(([label,col])=>add(label, COLORS[col]||COLORS.lila));
     const t = top.find(x=>same(x.name,name));
+    (tags||[]).forEach(([label,col])=>add(label, COLORS[col]||COLORS.lila));
     if(t) add(`#${t.place} ${t.rank}`, color(t.rank), icon(t.rank));
+    // Der wichtigste Tag bestimmt den Kartenstil
+    const main = ["God","Kaiser","Owner","Admin","Hacker"].find(l=>(tags||[]).some(x=>x[0]===l));
+    const first = (tags||[])[0];
+    const king = !main && (tags||[]).some(x=>x[0].toLowerCase()==="könig");
+    if(main || king) card.className = "style-"+(main||"Kaiser").toLowerCase();
+    else if(first) card.className = "style-custom";
+    if(first) card.style.setProperty("--c", COLORS[first[1]]||COLORS.lila);
+    decorate(card, king ? "Kaiser" : main);
+    // Platz 1–3: Verzierung in Gold, Silber oder Bronze
+    if(t){
+      card.classList.add("place"); card.style.setProperty("--p", ["#ffd24a","#dbe4f5","#e8995a"][t.place-1]);
+      if(!card.querySelector(".swirl")) card.insertAdjacentHTML("beforeend", ["tl","br"].map(pos=>
+        `<svg class="swirl ${pos}" viewBox="0 0 120 70" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+          <path stroke-width="3" d="M4 68C4 30 12 8 40 6c20-1 28 18 16 26-10 6-20-4-13-11 4-4 9-1 8 2"/>
+          <path stroke-width="2" d="M8 46C22 22 46 40 66 24S98 6 116 10c-8 2-12 10-6 13 5 2 8-4 4-6"/>
+          <circle cx="90" cy="14" r="2.5" fill="currentColor"/></svg>`).join(""));
+    }
     body.append(h,line,p); card.append(skin(name,"big"), body); box.append(card);
   });
 }
