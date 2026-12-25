@@ -5,8 +5,9 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Horizon Tiers</title>
-<!-- Schriften lokal (keine Verbindung zu Google). Nunito nur für Ziffern, alles andere Pixelify Sans -->
-<link href="fonts/fonts.css" rel="stylesheet">
+<!-- Nunito wird nur für Ziffern geladen, alles andere bleibt Pixelify Sans -->
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&text=0123456789&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0}
 body{background:#08060f;color:#f1edff;font-family:Sora,system-ui,sans-serif;background-image:radial-gradient(ellipse at 50% -10%,#3b1a78 0,transparent 55%);background-repeat:no-repeat;min-height:100vh}
@@ -103,8 +104,6 @@ dialog::backdrop{background:#04020ac9;backdrop-filter:blur(6px)}
 #profile form{text-align:center}
 .row{border-radius:16px;background:#130d23}
 footer{text-align:center;color:#6f668c;font-size:.75rem;padding-top:32px}
-footer a,.legal{color:#8f86ad}
-#home>.legal{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:.7rem;z-index:2;text-shadow:1px 1px 2px #000}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .logo{display:flex;align-items:center;gap:14px;margin-right:auto}
 .sunset{width:clamp(56px,14vw,80px);shape-rendering:crispEdges;border-radius:8px;border:2px solid #c084fc;box-shadow:0 0 22px #c026d366}
@@ -300,14 +299,13 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 #online:not(.on){background:radial-gradient(closest-side,#2a0c10cc 35%,#e0383899 65%,transparent)}
 #online.on{color:#7dff9b;text-shadow:0 1px 3px #000,0 0 8px #2ecc5a}
 </style>
-<script src="vendor/skinview3d.bundle.js"></script><!-- skinview3d 3.0.1, MIT-Lizenz, lokal statt CDN -->
+<script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
 <section id="home">
   <canvas id="world" width="200" height="130" aria-hidden="true"></canvas>
   <div class="title"><span id="homelogo"></span><h1>Horizon SMP</h1><div id="online" hidden></div><p>Survival · PvP · Community</p></div>
   <nav class="menu"><a href="#tiers" data-i="Sword"><b>Horizon Tiers</b><small>Die PvP-Rangliste</small></a><a href="#stats" data-i="Custom SMP"><b>Horizon Stats</b><small>Alle Seasons</small></a><a href="#players" data-i="Overall"><b>Players</b><small>Wer spielt bei uns?</small></a></nav>
-  <a class="legal" href="datenschutz.html">Datenschutz</a>
 </section>
 <section id="stats" class="wrap" hidden>
   <a class="back" href="#home">← Start</a><h1>Horizon Stats</h1>
@@ -339,7 +337,7 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 <ol id="list"></ol>
 <div id="admin" hidden></div>
 <p id="empty" hidden>Kein Spieler mit diesem Namen gefunden.</p>
-<footer>Horizon Tiers · Minecraft Ranking List · <a href="datenschutz.html">Datenschutz</a></footer>
+<footer>Horizon Tiers · Minecraft Ranking List</footer>
 </div>
 <script>
 // Spieler: [Name, UHC, Crystal, Diamond SMP, Sword, Spear Mace, Mace, Bow, Creeper, Axe, Pot, LT Cart, HT Cart, Netherite Pot, OG Vanilla, Custom SMP]. Rang als Wort eintragen, "" = nicht gerankt.
@@ -381,8 +379,15 @@ const ICONS = {
   "Custom SMP":"...nn...|.nnnnnn.|nnnnnnnn|ddnnnndd|bbddddee|bbbbeeee|.bbbeee.|...be...",
   "Pot":"..bbbb..|...ww...|...ww...|..wwww..|.wrrrrw.|wrrwrrrw|wrrrrrrw|.wwwwww."
 };
-ICONS["LT Cart"] = ICONS.Bow;
-const mi = n => '<svg class="mi" viewBox="0 0 8 8" aria-hidden="true">'+ICONS[n].split("|").map((row,y)=>[...row].map((c,x)=>C[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`:"").join("")).join("")+'</svg>';
+// Feinere 16x16-Icons
+Object.assign(C, {h:"#d99a52",m:"#d8d4ea",P:"#eacbff",q:"#6a2fb8",o:"#3b2860"});
+Object.assign(ICONS, {
+  "Bow":"....kkkkk.......|...kbbbbbkk.....|..kbhhhhhbbk....|.kbhkkkkkhkbk...|.kmk....kwwwbk..|..kmk....kewbk..|...kmk..kekwhbk.|....kmkkek.khbk.|.....kmek..khbk.|.....kemk..khbk.|..k.kekkmk.khbk.|.krkek..kmkhbk..|.krek....kmbk...|.krrrk....kk....|..kkk...........|................",
+  "LT Cart":"....kkkkk.......|...kbbbbbkk.....|..kbhhhhhbbk....|.kbhkkkkkhkbk...|.kmk....kwwwbk..|..kmk....kewbk..|...kmk..kekwhbk.|....kmkkek.khbk.|.....kmek..khbk.|.....kemk..khbk.|..k.kekkmkkkhbkk|.krkek..ksssssss|.krek...ksmmmmms|.krrrk...ksssssk|..kkk.....kkkkk.|................",
+  "HT Cart":"..............k.|...kkkkkk..k.kck|..ksssssskkckck.|..kwmmmmkskcck..|...kwkkkmmsscck.|....kwk.khbmsk..|.....kwkhbkesk..|......khbkekmk..|.....khbwekkmsk.|....khbkewwkmmk.|...khbkekkkwwmk.|..khbkek...kmwk.|.khbkek....kmsk.|.kbkek.....kmk..|..kek.......k...|...k............",
+  "Crystal":".......kk.......|......kppk....k.|.k...kPwpqk..kPk|kPk.kPwppqqk..k.|.k.kPwwppqqqk...|..kPPPPppqqqqk..|..kppppppqqqqk..|...kpppppqwqk...|....kppppqqk..k.|.k...kpppqk..kPk|kPk...kppk....k.|.k....kppk......|...kkkkkkkkkk...|..ksoosoosoosk..|..kooooooooook..|...kkkkkkkkkk..."
+});
+const mi = n => '<svg class="mi" viewBox="0 0 '+ICONS[n].split("|").length+' '+ICONS[n].split("|").length+'" aria-hidden="true">'+ICONS[n].split("|").map((row,y)=>[...row].map((c,x)=>C[c]?`<rect x="${x}" y="${y}" width="1" height="1" fill="${C[c]}"/>`:"").join("")).join("")+'</svg>';
 // Name: [Punkte im Gamemode, Overall ab ... Punkten, dunkel, mittel, hell]
 const R = {
   Copper:[1,0,"#7a3b22","#d9774a","#ffb48c"],
@@ -648,7 +653,7 @@ function renderAdmin(){
   button("Passwort ändern", async ()=>{
     const neu = prompt("Neues Passwort (mindestens 8 Zeichen):")||"";
     if(neu.length<8) return alert("Nicht geändert: zu kurz.");
-    HASH = await makeHash(neu);
+    HASH = await sha(neu);
     alert("Geändert. Jetzt noch online speichern.");
   });
   const address = document.createElement("input");
@@ -691,7 +696,7 @@ function renderAdmin(){
   button("Eintrag für Players-Seite hinzufügen", ()=>{ about.push(["",""]); renderAdmin(); });
   button("Online speichern", async ()=>{
     let token = "";
-    try { token = sessionStorage.getItem("ghToken")||""; } catch(e){}
+    try { token = localStorage.getItem("ghToken")||""; } catch(e){}
     token = token || (prompt("GitHub-Token:")||"").trim();
     if(!token) return;
     const url = "https://api.github.com/repos/emspack/Horizon-tiers/contents/data.json";
@@ -711,10 +716,10 @@ function renderAdmin(){
       const res = await fetch(url, {method:"PUT", headers, body: JSON.stringify({message:"Ranks geändert", content, sha:shaOld, branch:"main"})});
       if(!res.ok) throw res.status;
       loaded = text;
-      try { sessionStorage.setItem("ghToken", token); } catch(e){} // nur für diesen Tab, wird beim Schließen gelöscht
+      try { localStorage.setItem("ghToken", token); } catch(e){}
       alert("Gespeichert. In ein paar Minuten ist die Änderung online.");
     } catch(e) {
-      try { sessionStorage.removeItem("ghToken"); } catch(x){}
+      try { localStorage.removeItem("ghToken"); } catch(x){}
       alert("Nicht gespeichert (Fehler "+(e.message||e)+"). Prüfe den Token und seine Rechte.");
     }
   });
@@ -727,17 +732,7 @@ function renderAdmin(){
   });
 }
 let HASH = "ac9689e2272427085e35b9d3e3e8bed88cb3434828b43b86fc0596cad4c6e270";
-const hex = a => [...new Uint8Array(a)].map(b=>b.toString(16).padStart(2,"0")).join("");
-const sha = async t => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)));
-// Passwort-Hash: "pbkdf2$Iterationen$Salt$Hash" (gesalzen und langsam, erschwert Durchprobieren).
-// Ein alter reiner SHA-256-Hash gilt weiter, bis das Passwort im Admin-Menü geändert wird.
-const pbkdf2 = async (t, salt, iter) => hex(await crypto.subtle.deriveBits(
-  {name:"PBKDF2", hash:"SHA-256", salt:new Uint8Array(salt.match(/../g).map(h=>parseInt(h,16))), iterations:iter},
-  await crypto.subtle.importKey("raw", new TextEncoder().encode(t), "PBKDF2", false, ["deriveBits"]), 256));
-const makeHash = async t => { const salt = hex(crypto.getRandomValues(new Uint8Array(16))), iter = 600000; return "pbkdf2$"+iter+"$"+salt+"$"+await pbkdf2(t, salt, iter); };
-const checkPw = async t => { const p = HASH.split("$"); return p[0]==="pbkdf2" ? await pbkdf2(t, p[2], +p[1]) === p[3] : await sha(t) === HASH; };
-// Früher wurde der GitHub-Token dauerhaft gespeichert: alten Eintrag entfernen
-try { localStorage.removeItem("ghToken"); } catch(e){}
+const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
 ["Overall",...Object.keys(groups)].forEach(t=>{
   const b = document.createElement("button");
   b.innerHTML = mi(t)+t; b.role = "tab"; b.dataset.tab = t;
@@ -755,7 +750,7 @@ const login = document.getElementById("login"), pw = document.getElementById("pw
 document.getElementById("adminBtn").onclick = ()=>{ pw.value = ""; wrong.hidden = true; login.showModal(); };
 document.getElementById("ok").onclick = async e=>{
   e.preventDefault();
-  if(!await checkPw(pw.value)){ wrong.hidden = false; return; }
+  if(await sha(pw.value) !== HASH){ wrong.hidden = false; return; }
   login.close();
   current = "Admin";
   [...tabs.children].forEach(c=>c.setAttribute("aria-selected", false));
