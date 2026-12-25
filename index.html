@@ -284,13 +284,27 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 #about .style-admin .corner.b::before{right:-6px;bottom:-6px;transform:scale(-1)}
 #about .style-admin .corner.b::after{right:calc(100cqw + 12px);bottom:-6px;transform:scaleY(-1)}
 #about article.style-owner,#about article.style-admin{container-type:inline-size}
+#online{display:flex;align-items:center;gap:8px;background:#0b0714dd;border:2px solid #ff5a5a;border-radius:999px;padding:7px 16px;font-weight:600;color:#fff}
+#online::before{content:"";width:10px;height:10px;background:#ff5a5a}
+#online.on{border-color:#4ccf5a}
+#online.on::before{background:#4ccf5a;box-shadow:0 0 8px #4ccf5a}
+/* Dezente Spieleranzeige */
+#online{font-size:.75rem;font-weight:400;padding:4px 10px;border-width:1px;gap:6px;opacity:.85}
+#online::before{width:7px;height:7px}
+#online,#online.on{border:0;background:none;box-shadow:none;border-radius:0;padding:0;opacity:1;text-shadow:1px 1px 3px #000}
+#online{color:#ff5a5a}
+#online.on{color:#4ccf5a}
+/* Weiches Leuchten hinter der Anzeige, dunkle Mitte hält die Schrift lesbar */
+#online,#online.on{padding:6px 22px;background:radial-gradient(closest-side,#0b2414cc 35%,#2fd05f99 65%,transparent)}
+#online:not(.on){background:radial-gradient(closest-side,#2a0c10cc 35%,#e0383899 65%,transparent)}
+#online.on{color:#7dff9b;text-shadow:0 1px 3px #000,0 0 8px #2ecc5a}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
 <body>
 <section id="home">
   <canvas id="world" width="200" height="130" aria-hidden="true"></canvas>
-  <div class="title"><span id="homelogo"></span><h1>Horizon SMP</h1><p>Survival · PvP · Community</p></div>
+  <div class="title"><span id="homelogo"></span><h1>Horizon SMP</h1><div id="online" hidden></div><p>Survival · PvP · Community</p></div>
   <nav class="menu"><a href="#tiers" data-i="Sword"><b>Horizon Tiers</b><small>Die PvP-Rangliste</small></a><a href="#stats" data-i="Custom SMP"><b>Horizon Stats</b><small>Alle Seasons</small></a><a href="#players" data-i="Overall"><b>Players</b><small>Wer spielt bei uns?</small></a></nav>
 </section>
 <section id="stats" class="wrap" hidden>
@@ -408,6 +422,7 @@ const best = (p,g) => groups[g].map(m=>[m, p[modes.indexOf(m)+1]]).sort((x,y)=>p
 const total = p => Object.keys(groups).reduce((s,g)=>s+pointsOf(best(p,g)[1]),0);
 let retired = {}; // {Name: [Modes, die retired sind]}
 let legacy = false;
+let server = ""; // Minecraft-Serveradresse für die Spieleranzeige
 let about = []; // Players-Seite: [Name, Text, Tags]
 const COLORS = {rot:"#ff4d5e",lila:"#b57bff",gold:"#ffd24a",blau:"#5ea0ff","grün":"#4ccf5a"};
 const TAGS = [["Admin","rot"],["Owner","rot"],["Hacker","lila"],["Kaiser","gold"],["God","gold"]];
@@ -568,7 +583,7 @@ function render(){
   });
   document.getElementById("empty").hidden = list.children.length>0;
 }
-const build = () => '{"hash":"'+HASH+'","about":'+JSON.stringify(about)+',"prime":'+JSON.stringify(prime)+',"retired":'+JSON.stringify(retired)+',"players":[\n' + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n]}\n";
+const build = () => '{"hash":"'+HASH+'","server":'+JSON.stringify(server)+',"about":'+JSON.stringify(about)+',"prime":'+JSON.stringify(prime)+',"retired":'+JSON.stringify(retired)+',"players":[\n' + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n]}\n";
 let missing = false; // data.json nicht erreichbar -> Beispiele zeigen
 let loaded = null; // Stand von data.json beim Öffnen der Seite
 async function load(){
@@ -577,7 +592,7 @@ async function load(){
     if(!res.ok) throw res.status;
     const text = await res.text(), data = JSON.parse(text);
     players.splice(0, players.length, ...data.players);
-    HASH = data.hash; retired = data.retired||{}; prime = data.prime||{}; about = data.about||[]; loaded = text; render(); if(typeof route==="function") route();
+    HASH = data.hash; retired = data.retired||{}; prime = data.prime||{}; about = data.about||[]; server = data.server||""; loaded = text; render(); if(typeof route==="function") route();
   } catch(e){ missing = true; if(typeof route==="function") route(); }
 }
 function renderAdmin(){
@@ -634,6 +649,10 @@ function renderAdmin(){
     HASH = await sha(neu);
     alert("Geändert. Jetzt noch online speichern.");
   });
+  const address = document.createElement("input");
+  address.placeholder = "Serveradresse für die Startseite, z. B. play.meinserver.de:25565";
+  address.value = server; address.oninput = ()=>{ server = address.value.trim(); };
+  box.append(address);
   const head = document.createElement("h3"); head.textContent = "Players-Seite"; box.append(head);
   about.forEach((entry,i)=>{
     const row = document.createElement("div"); row.className = "row";
@@ -872,11 +891,24 @@ function playersPage(){
     body.append(h,line,p); card.append(skin(name,"big"), body); box.append(card);
   });
 }
+// Spielerzahl auf der Startseite (öffentlicher Statusdienst mcsrvstat.us)
+async function serverStatus(){
+  const box = $("online");
+  const show = (text, on)=>{ box.hidden = false; box.className = on ? "on" : ""; box.textContent = text; };
+  if(!server){ if(missing) show("Beispiel: 7 / 20 Spieler online", true); else box.hidden = true; return; }
+  try {
+    const data = await (await fetch("https://api.mcsrvstat.us/3/"+encodeURIComponent(server))).json();
+    if(data.online) show(`${data.players.online} / ${data.players.max} Spieler online`, true);
+    else show("Server offline", false);
+  } catch(e){ box.hidden = true; }
+}
+setInterval(()=>{ if(!$("home").hidden && !document.hidden) serverStatus(); }, 60000);
 function route(){
   const page = ["tiers","stats","players"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
   ["home","tiers","stats","players"].forEach(id=>$(id).hidden = id!==page);
   if(page==="stats") statsPage();
   if(page==="players") playersPage();
+  if(page==="home") serverStatus();
 }
 addEventListener("hashchange", ()=>{ route(); scrollTo(0,0); });
 route();
