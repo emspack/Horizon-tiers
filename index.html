@@ -311,6 +311,10 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 .view3d{filter:brightness(1.2) saturate(1.15) drop-shadow(-6px 0 10px #ff7a4566) drop-shadow(6px 0 14px #9b5cff88)}
 .blackhole.crystal{opacity:.8}
 #about article>p,#about article h2,#about article p{text-shadow:0 1px 3px #000}
+.blackhole.mini.m0{transform:scale(.55);transform-origin:100% 0}
+.blackhole.mini.m1{transform:scale(.55);transform-origin:100% 100%}
+.blackhole.mini.m2{transform:scale(.55);transform-origin:45% 0}
+.blackhole.mini.m3{transform:scale(.55);transform-origin:45% 100%}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -996,6 +1000,59 @@ function tntCart(){
   requestAnimationFrame(frame);
   return cv;
 }
+// Aktiver Champion eines Modes (klein geschrieben, "" = keiner)
+const champOf = mode => { const p = players.find(q=>q[modes.indexOf(mode)+1]==="Champion" && !isRetired(q[0],mode)); return p ? p[0].toLowerCase() : ""; };
+// Grundgerüst für kleine Animationen: draw(rect, t) zeichnet ein Bild
+function animation(draw){
+  const cv = document.createElement("canvas");
+  cv.className = "blackhole crystal"; cv.width = 96; cv.height = 64; cv.setAttribute("aria-hidden","true");
+  const c = cv.getContext("2d"), still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rect = (x,y,w,h,col)=>{ c.fillStyle = col; c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); };
+  let t = 0, last = 0, seen = false;
+  function frame(now){
+    if(seen && !cv.isConnected) return;
+    seen = seen || cv.isConnected;
+    if(now-last > 110){ last = now; t++; c.clearRect(0,0,96,64); draw(rect, t); }
+    if(!still) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return cv;
+}
+// Creeper, der wackelt, anschwillt und weiß blinkt
+const creeperArt = () => animation((rect,t)=>{
+  const hiss = t%30>20, g = hiss && t%2 ? "#ffffff" : "#4ccf5a", d = hiss && t%2 ? "#dddddd" : "#2f8f3a";
+  const grow = hiss ? 2 : 0, x = 60 - grow/2 + (hiss ? t%2 : 0), y = 8 + (t%8<4 ? 0 : 1) - grow;
+  rect(x,y,24+grow,24+grow,g);
+  [[2,2],[14,1],[20,10],[1,16],[10,20],[18,18],[8,1]].forEach(([a,b])=>rect(x+a,y+b,3,3,d));
+  const k = "#0c160c";
+  rect(x+4,y+7,6,6,k); rect(x+15,y+7,6,6,k); rect(x+10,y+13,5,4,k); rect(x+7,y+16,11,6,k); rect(x+10,y+20,5,2,g);
+  rect(64,32+grow/2,16,20,d); rect(66,34,4,5,g); rect(73,42,4,6,g);
+  rect(58,52,13,9,g); rect(73,52,13,9,g); rect(58,58,13,3,d); rect(73,58,13,3,d);
+});
+// Schwarzer Netherite-Pot mit blubberndem Inhalt
+const potArt = () => animation((rect,t)=>{
+  const y = 10 + (t%10<5 ? 0 : 1);
+  rect(67,y,10,5,"#8a5a34"); rect(66,y+5,12,3,"#d8d4ea"); rect(68,y+8,8,9,"#d8d4ea"); rect(69,y+8,6,9,"#14101a");
+  [[62,3,20],[58,6,28],[56,9,32],[56,32,32],[58,37,28],[62,40,20]].forEach(([x,o,w])=>rect(x,y+14+o,w,o===9?23:3,"#d8d4ea"));
+  rect(62,y+20,20,3,"#14101a"); rect(60,y+23,24,23,"#14101a"); rect(58,y+26,28,17,"#14101a"); rect(63,y+46,18,6,"#14101a");
+  // wogende Oberfläche und Blasen
+  for(let x=60;x<84;x+=2) rect(x,y+25+Math.round(Math.sin((x+t*2)/4)*2),2,2,"#4a2b6e");
+  for(let i=0;i<6;i++){ const by = y+48-((t*2+i*9)%22); rect(62+(i*7)%20+(t+i)%2,by,2,2,i%2?"#7c4dbd":"#2e2440"); }
+  rect(61,y+28,3,10,"#ffffffaa"); rect(64,y+24,2,3,"#ffffffaa");
+  for(let i=0;i<4;i++){ const py = y-((t+i*5)%14); rect(68+Math.sin(t/2+i*2)*7,py+2,2,2,"#6b5a80aa"); }
+});
+// Alle Animationen, die zu einem Spieler gehören
+function artsFor(name, hole){
+  const n = name.toLowerCase(), arts = [], creeper = champOf("Creeper")===n;
+  if(champOf("Crystal")===n) arts.push(crystalArt(false));
+  // LT Cart + Creeper: nur der Creeper
+  if(champOf("HT Cart")===n || (champOf("LT Cart")===n && !creeper)) arts.push(tntCart());
+  if(creeper) arts.push(creeperArt());
+  if(champOf("Netherite Pot")===n) arts.push(potArt());
+  // Mehrere (oder schwarzes Loch dahinter): kleiner und auf die Ecken verteilt
+  if(arts.length>1 || hole) arts.forEach((cv,i)=>cv.className += " mini m"+i);
+  return arts;
+}
 // Fenster zu einer Player-Karte: Beschreibung, großer Skin, Wechsel zu den Tiers
 function showAbout(name, text, tags, place){
   const box = $("profile"), p = players.find(q=>q[0].toLowerCase()===name.toLowerCase());
@@ -1005,8 +1062,7 @@ function showAbout(name, text, tags, place){
   (tags||[]).forEach(([label,col])=>{ const tag = document.createElement("span"); tag.className = "tag"; tag.style.cssText = "--c:"+(COLORS[col]||COLORS.lila); tag.textContent = label; box.querySelector(".tags").append(tag); });
   const stage = box.querySelector(".stage");
   if((tags||[]).some(x=>["kaiser","könig"].includes(x[0].toLowerCase()))) stage.append(blackHole());
-  if(crystalChamp().toLowerCase()===name.toLowerCase()) stage.append(crystalArt(!!stage.firstChild || cartChamps().includes(name.toLowerCase())));
-  if(cartChamps().includes(name.toLowerCase())) stage.append(tntCart());
+  stage.append(...artsFor(name, !!stage.firstChild));
   stage.append(skin3d(name));
   box.querySelector(".desc").textContent = text || "Noch keine Beschreibung.";
   const god = name.toLowerCase()===GOD.toLowerCase();
@@ -1034,10 +1090,9 @@ function playersPage(){
   const same = (x,y)=>x.toLowerCase()===y.toLowerCase();
   // Top 3 erscheinen auch ohne eigenen Eintrag
   top.forEach(t=>{ if(!entries.some(e=>same(e[0],t.name))) entries.push([t.name,""]); });
-  const champ = crystalChamp();
-  if(champ && !entries.some(e=>same(e[0],champ))) entries.push([champ,""]);
-  const carts = cartChamps();
-  players.forEach(q=>{ if(carts.includes(q[0].toLowerCase()) && !entries.some(e=>same(e[0],q[0]))) entries.push([q[0],""]); });
+  // Champions mit Animation erscheinen auch ohne eigenen Eintrag
+  const champs = ["Crystal","LT Cart","HT Cart","Creeper","Netherite Pot"].map(champOf).filter(Boolean);
+  players.forEach(q=>{ if(champs.includes(q[0].toLowerCase()) && !entries.some(e=>same(e[0],q[0]))) entries.push([q[0],""]); });
   if(!entries.length) box.textContent = "Noch keine Einträge.";
   entries.forEach(([name,text,tags])=>{
     const card = document.createElement("article"), body = document.createElement("div"), h = document.createElement("h2"), line = document.createElement("div"), p = document.createElement("p");
@@ -1066,9 +1121,7 @@ function playersPage(){
     body.append(h,line,p); card.append(skin(name,"big"), body);
     const hole = king || main==="Kaiser";
     if(hole) card.append(blackHole());
-    const cart = carts.includes(name.toLowerCase());
-    if(champ && same(name,champ)) card.append(crystalArt(hole || cart));
-    if(cart) card.append(tntCart());
+    card.append(...artsFor(name, hole));
     card.tabIndex = 0;
     card.onclick = ()=>showAbout(name, text, tags);
     card.onkeydown = e=>{ if(e.key==="Enter") showAbout(name, text, tags); };
