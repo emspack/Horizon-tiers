@@ -309,6 +309,8 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 /* Hellere Skins */
 #list li img,#about article>img,td img,#profile .big{filter:brightness(1.3) saturate(1.15) drop-shadow(0 2px 6px #9b5cff88)}
 .view3d{filter:brightness(1.2) saturate(1.15) drop-shadow(-6px 0 10px #ff7a4566) drop-shadow(6px 0 14px #9b5cff88)}
+.blackhole.crystal{opacity:.8}
+#about article>p,#about article h2,#about article p{text-shadow:0 1px 3px #000}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -906,6 +908,94 @@ function blackHole(){
   requestAnimationFrame(frame);
   return cv;
 }
+// Aktiver Crystal-Champion (nicht retired)
+const crystalChamp = () => { const p = players.find(q=>q[2]==="Champion" && !isRetired(q[0],"Crystal")); return p ? p[0] : ""; };
+// Drehender End-Crystal als Pixel-Art; small = oben in der Ecke, wenn schon ein schwarzes Loch da ist
+function crystalArt(small){
+  const cv = document.createElement("canvas");
+  cv.className = "blackhole crystal"; cv.width = 96; cv.height = 64; cv.setAttribute("aria-hidden","true");
+  const c = cv.getContext("2d"), cx = small ? 80 : 68, cy = small ? 15 : 29, size = small ? 9 : 17;
+  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const px = (x,y,col)=>{ c.fillStyle = col; c.fillRect(Math.round(x),Math.round(y),1,1); };
+  const line = (a,b,col)=>{ const n = Math.ceil(Math.max(Math.abs(b[0]-a[0]),Math.abs(b[1]-a[1])))||1; for(let i=0;i<=n;i++) px(a[0]+(b[0]-a[0])*i/n, a[1]+(b[1]-a[1])*i/n, col); };
+  const turn = ([x,y,z],a,tilt,k)=>{ const X = x*Math.cos(a)-z*Math.sin(a), Z = x*Math.sin(a)+z*Math.cos(a);
+    return [cx+X*k, cy+(y*Math.cos(tilt)-Z*Math.sin(tilt))*k, y*Math.sin(tilt)+Z*Math.cos(tilt)]; };
+  const side = (a,b,p)=>(b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]);
+  let t = 0, last = 0, seen = false;
+  function frame(now){
+    if(seen && !cv.isConnected) return;
+    seen = seen || cv.isConnected;
+    if(now-last > 70){
+      last = now; t += 0.035;
+      c.clearRect(0,0,96,64);
+      // Innerer Kristall: Oktaeder mit schattierten Flächen
+      const v = [[1,0,0],[0,0,1],[-1,0,0],[0,0,-1],[0,-1.25,0],[0,1.25,0]].map(p=>turn(p,t*1.6,0.45,size*0.75));
+      const faces = [];
+      for(let i=0;i<4;i++) for(const tip of [4,5]) faces.push([v[i],v[(i+1)%4],v[tip], (i*2+tip)%5]);
+      faces.sort((a,b)=>(a[0][2]+a[1][2]+a[2][2])-(b[0][2]+b[1][2]+b[2][2])).forEach(([a,b,d,shade])=>{
+        const col = ["#f3d1ff","#d38bff","#a855f7","#7c3aed","#5b21b6"][shade];
+        const xs = [a[0],b[0],d[0]], ys = [a[1],b[1],d[1]];
+        for(let y=Math.floor(Math.min(...ys));y<=Math.max(...ys);y++) for(let x=Math.floor(Math.min(...xs));x<=Math.max(...xs);x++){
+          const q = [x,y], s1 = side(a,b,q), s2 = side(b,d,q), s3 = side(d,a,q);
+          if((s1>=0&&s2>=0&&s3>=0)||(s1<=0&&s2<=0&&s3<=0)) px(x,y,col);
+        }
+        line(a,b,"#2e1065");
+      });
+      // Äußerer Glasrahmen: Würfel, dreht sich entgegengesetzt
+      const q = [];
+      for(const x of [-1,1]) for(const y of [-1,1]) for(const z of [-1,1]) q.push([x,y,z]);
+      const w = q.map(p=>turn(p,-t,0.6,size*0.85));
+      q.forEach((a,i)=>q.forEach((b,j)=>{ if(j>i && a.filter((n,k)=>n!==b[k]).length===1) line(w[i],w[j],"#e9d5ff"); }));
+      for(let i=0;i<8;i++){ const a = t*2+i*0.8; px(cx+Math.cos(a)*size*1.7, cy+Math.sin(a*1.3)*size*1.1, "#ff9df2"); }
+    }
+    if(!still) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return cv;
+}
+// Aktive Champions in LT Cart und HT Cart (nicht retired)
+const cartChamps = () => ["LT Cart","HT Cart"].map(mode=>{
+  const p = players.find(q=>q[modes.indexOf(mode)+1]==="Champion" && !isRetired(q[0],mode)); return p ? p[0].toLowerCase() : ""; }).filter(Boolean);
+// Animierte TNT-Lore als Pixel-Art
+function tntCart(){
+  const cv = document.createElement("canvas");
+  cv.className = "blackhole crystal"; cv.width = 96; cv.height = 64; cv.setAttribute("aria-hidden","true");
+  const c = cv.getContext("2d");
+  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rect = (x,y,w,h,col)=>{ c.fillStyle = col; c.fillRect(Math.round(x),Math.round(y),w,h); };
+  let t = 0, last = 0, seen = false;
+  function frame(now){
+    if(seen && !cv.isConnected) return;
+    seen = seen || cv.isConnected;
+    if(now-last > 90){
+      last = now; t++;
+      c.clearRect(0,0,96,64);
+      // Schienen, die Schwellen ziehen vorbei
+      for(let x=48-(t%8);x<96;x+=8) if(x>=48) rect(x,59,3,4,"#8a5a34");
+      rect(48,59,48,1,"#c9c9d1");
+      const x = 58, y = 30 + (t%6<3 ? 0 : 1); // Ruckeln
+      // TNT, blinkt kurz vor jeder "Zündung" weiß
+      const flash = t%24>18 && t%2===0;
+      rect(x+4,y,22,15,flash?"#ffffff":"#d92b2b");
+      for(let i=7;i<26;i+=5) rect(x+i,y,1,15,flash?"#dddddd":"#9b1c1c");
+      rect(x+4,y+4,22,7,"#f4f1ff");
+      ["111.1..1.111",".1..11.1..1.",".1..1.11..1.",".1..1..1..1."].forEach((row,j)=>[...row].forEach((v,i)=>{ if(v==="1") rect(x+9+i,y+6+j,1,1,"#161018"); }));
+      // Lunte mit Funken
+      rect(x+15,y-4,1,4,"#4a4458");
+      rect(x+14+(t%3),y-6,2,2,t%2?"#ffd24a":"#ff7a45");
+      for(let i=0;i<4;i++) rect(x+15+Math.cos(t+i*1.7)*(3+t%4), y-6+Math.sin(t*1.3+i*2)*3, 1,1,"#fff3a0");
+      // Lore
+      rect(x,y+13,30,3,"#d8d4ea"); rect(x+1,y+16,28,7,"#8d879c"); rect(x+3,y+23,24,3,"#5d586b");
+      rect(x+1,y+16,2,7,"#b9b4c8");
+      [x+4,x+20].forEach(wx=>{ rect(wx,y+25,6,4,"#2b2735"); rect(wx+1+(t%4<2?0:3),y+26,2,2,"#c9c9d1"); });
+      // Fahrtwind
+      for(let i=0;i<3;i++) rect(52-((t*3+i*7)%14), y+8+i*7, 5,1,"#ffffff66");
+    }
+    if(!still) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return cv;
+}
 // Fenster zu einer Player-Karte: Beschreibung, großer Skin, Wechsel zu den Tiers
 function showAbout(name, text, tags, place){
   const box = $("profile"), p = players.find(q=>q[0].toLowerCase()===name.toLowerCase());
@@ -915,6 +1005,8 @@ function showAbout(name, text, tags, place){
   (tags||[]).forEach(([label,col])=>{ const tag = document.createElement("span"); tag.className = "tag"; tag.style.cssText = "--c:"+(COLORS[col]||COLORS.lila); tag.textContent = label; box.querySelector(".tags").append(tag); });
   const stage = box.querySelector(".stage");
   if((tags||[]).some(x=>["kaiser","könig"].includes(x[0].toLowerCase()))) stage.append(blackHole());
+  if(crystalChamp().toLowerCase()===name.toLowerCase()) stage.append(crystalArt(!!stage.firstChild || cartChamps().includes(name.toLowerCase())));
+  if(cartChamps().includes(name.toLowerCase())) stage.append(tntCart());
   stage.append(skin3d(name));
   box.querySelector(".desc").textContent = text || "Noch keine Beschreibung.";
   const god = name.toLowerCase()===GOD.toLowerCase();
@@ -942,6 +1034,10 @@ function playersPage(){
   const same = (x,y)=>x.toLowerCase()===y.toLowerCase();
   // Top 3 erscheinen auch ohne eigenen Eintrag
   top.forEach(t=>{ if(!entries.some(e=>same(e[0],t.name))) entries.push([t.name,""]); });
+  const champ = crystalChamp();
+  if(champ && !entries.some(e=>same(e[0],champ))) entries.push([champ,""]);
+  const carts = cartChamps();
+  players.forEach(q=>{ if(carts.includes(q[0].toLowerCase()) && !entries.some(e=>same(e[0],q[0]))) entries.push([q[0],""]); });
   if(!entries.length) box.textContent = "Noch keine Einträge.";
   entries.forEach(([name,text,tags])=>{
     const card = document.createElement("article"), body = document.createElement("div"), h = document.createElement("h2"), line = document.createElement("div"), p = document.createElement("p");
@@ -968,7 +1064,11 @@ function playersPage(){
           <circle cx="90" cy="14" r="2.5" fill="currentColor"/></svg>`).join(""));
     }
     body.append(h,line,p); card.append(skin(name,"big"), body);
-    if(king || main==="Kaiser") card.append(blackHole());
+    const hole = king || main==="Kaiser";
+    if(hole) card.append(blackHole());
+    const cart = carts.includes(name.toLowerCase());
+    if(champ && same(name,champ)) card.append(crystalArt(hole || cart));
+    if(cart) card.append(tntCart());
     card.tabIndex = 0;
     card.onclick = ()=>showAbout(name, text, tags);
     card.onkeydown = e=>{ if(e.key==="Enter") showAbout(name, text, tags); };
