@@ -298,6 +298,14 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 #online,#online.on{padding:6px 22px;background:radial-gradient(closest-side,#0b2414cc 35%,#2fd05f99 65%,transparent)}
 #online:not(.on){background:radial-gradient(closest-side,#2a0c10cc 35%,#e0383899 65%,transparent)}
 #online.on{color:#7dff9b;text-shadow:0 1px 3px #000,0 0 8px #2ecc5a}
+#about article{cursor:pointer}
+.blackhole{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;border-radius:inherit;opacity:.85;pointer-events:none;z-index:0}
+#about .style-kaiser h2,#about .style-kaiser p{text-shadow:0 1px 3px #000,0 0 6px #000}
+.stage{position:relative;min-height:300px;border-radius:14px;overflow:hidden}
+.stage>.view3d,.stage>img{position:relative;z-index:1}
+#profile .tags{justify-content:center}
+#profile .desc{white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;margin:10px 0 14px}
+#profile .back{display:block;margin:12px auto 0;color:#c4a5ff;font:inherit;cursor:pointer}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -861,6 +869,67 @@ function decorate(card, role){
   if(key==="hacker") card.insertAdjacentHTML("beforeend", [["root@horizon","&gt; inject.exe"],["WARNUNG","ACCESS GRANTED"],["error.log","0x1F ▓▒░ 404"]]
     .map(([t,x],i)=>`<div class="win w${i}" aria-hidden="true"><b>${t}<span>✕</span></b><em>${x}</em></div>`).join(""));
 }
+// Das Fenster muss außerhalb der (auf Players versteckten) Tier-Seite liegen
+document.body.append($("profile"));
+// Animiertes, verpixeltes schwarzes Loch für Kaiser
+function blackHole(){
+  const cv = document.createElement("canvas");
+  cv.className = "blackhole"; cv.width = 96; cv.height = 64; cv.setAttribute("aria-hidden","true");
+  const c = cv.getContext("2d"), cx = 62, cy = 32, colors = ["#fff3a0","#ffd24a","#ff8a3d","#b57bff","#6d28d9"];
+  const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const px = (x,y,col)=>{ c.fillStyle = col; c.fillRect(Math.round(x),Math.round(y),1,1); };
+  let t = 0, last = 0, seen = false;
+  function frame(now){
+    if(seen && !cv.isConnected) return;
+    seen = seen || cv.isConnected;
+    if(now-last > 70){
+      last = now; t += 0.025;
+      c.fillStyle = "#06030c"; c.fillRect(0,0,96,64);
+      for(let i=0;i<30;i++) px((i*37)%96, (i*53)%64, i%4 ? "#4c3a7a" : "#ffffff");
+      for(let i=0;i<260;i++){
+        const r = 11 + ((i*7.3 - t*9) % 26 + 26) % 26, a = i*2.4 + t*22/r*4;
+        px(cx+Math.cos(a)*r*1.35, cy+Math.sin(a)*r*0.55, colors[Math.min(4, Math.floor((r-11)/5.5))]);
+      }
+      for(let y=-11;y<=11;y++) for(let x=-11;x<=11;x++){
+        const d = Math.hypot(x,y);
+        if(d<=9) px(cx+x,cy+y,"#000"); else if(d<=10.5) px(cx+x,cy+y,"#ffb347");
+      }
+      // Vorderer Teil der Scheibe läuft vor dem Loch vorbei
+      for(let i=0;i<60;i++){ const a = (i*0.053 + t*1.7) % Math.PI, r = 13+i%4;
+        px(cx+Math.cos(a)*r*1.35, cy+Math.sin(a)*r*0.4, colors[i%3]); }
+    }
+    if(!still) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return cv;
+}
+// Fenster zu einer Player-Karte: Beschreibung, großer Skin, Wechsel zu den Tiers
+function showAbout(name, text, tags, place){
+  const box = $("profile"), p = players.find(q=>q[0].toLowerCase()===name.toLowerCase());
+  box.innerHTML = '<button type="button" class="x" aria-label="Schließen">✕</button><h2></h2><div class="tags"></div><div class="stage"></div><p class="desc"></p><div class="switch"></div>';
+  box.querySelector("h2").textContent = name;
+  box.querySelector(".x").onclick = ()=>box.close();
+  (tags||[]).forEach(([label,col])=>{ const tag = document.createElement("span"); tag.className = "tag"; tag.style.cssText = "--c:"+(COLORS[col]||COLORS.lila); tag.textContent = label; box.querySelector(".tags").append(tag); });
+  const stage = box.querySelector(".stage");
+  if((tags||[]).some(x=>["kaiser","könig"].includes(x[0].toLowerCase()))) stage.append(blackHole());
+  stage.append(skin3d(name));
+  box.querySelector(".desc").textContent = text || "Noch keine Beschreibung.";
+  const god = name.toLowerCase()===GOD.toLowerCase();
+  if(p || god){
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = "Tiers ansehen";
+    b.onclick = ()=>{
+      box.close();
+      if(god) showGod(); else showProfile(p);
+      const back = document.createElement("button");
+      back.type = "button"; back.className = "back"; back.textContent = "← Info";
+      back.onclick = ()=>{ box.close(); showAbout(name, text, tags); };
+      box.append(back);
+    };
+    box.querySelector(".switch").append(b);
+  } else box.querySelector(".switch").textContent = "Steht noch nicht auf der Tier List.";
+  if(!box.open) box.showModal();
+}
 function playersPage(){
   const box = $("about"); box.innerHTML = "";
   const top = topThree();
@@ -895,7 +964,12 @@ function playersPage(){
           <path stroke-width="2" d="M8 46C22 22 46 40 66 24S98 6 116 10c-8 2-12 10-6 13 5 2 8-4 4-6"/>
           <circle cx="90" cy="14" r="2.5" fill="currentColor"/></svg>`).join(""));
     }
-    body.append(h,line,p); card.append(skin(name,"big"), body); box.append(card);
+    body.append(h,line,p); card.append(skin(name,"big"), body);
+    if(king || main==="Kaiser") card.append(blackHole());
+    card.tabIndex = 0;
+    card.onclick = ()=>showAbout(name, text, tags);
+    card.onkeydown = e=>{ if(e.key==="Enter") showAbout(name, text, tags); };
+    box.append(card);
   });
 }
 // Spielerzahl auf der Startseite (öffentlicher Statusdienst mcsrvstat.us)
