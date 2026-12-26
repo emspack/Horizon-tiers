@@ -1013,16 +1013,16 @@ function tntCart(){
 // Aktiver Champion eines Modes (klein geschrieben, "" = keiner)
 const champOf = mode => { const p = players.find(q=>q[modes.indexOf(mode)+1]==="Champion" && !isRetired(q[0],mode)); return p ? p[0].toLowerCase() : ""; };
 // Grundgerüst für kleine Animationen: draw(rect, t) zeichnet ein Bild
-function animation(draw){
+function animation(draw, res = 1){
   const cv = document.createElement("canvas");
-  cv.className = "blackhole crystal"; cv.width = 96; cv.height = 64; cv.setAttribute("aria-hidden","true");
+  cv.className = "blackhole crystal"; cv.width = 96*res; cv.height = 64*res; cv.setAttribute("aria-hidden","true");
   const c = cv.getContext("2d"), still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const rect = (x,y,w,h,col)=>{ c.fillStyle = col; c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h)); };
   let t = 0, last = 0, seen = false;
   function frame(now){
     if(seen && !cv.isConnected) return;
     seen = seen || cv.isConnected;
-    if(now-last > 110){ last = now; t++; c.clearRect(0,0,96,64); draw(rect, t); }
+    if(now-last > 110){ last = now; t++; c.clearRect(0,0,96*res,64*res); draw(rect, t); }
     if(!still) requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -1095,24 +1095,40 @@ const jupiterArt = () => animation((rect,t)=>{
   }
   ring(true);
 });
-// Creaking: stakst ruckartig, erstarrt ab und zu, Augen glühen orange
+// Creaking im Minecraft-Stil: Quader aus gleich großen Texturpixeln, Front/Seite/Oberseite unterschiedlich hell
 const creakingArt = () => animation((rect,t)=>{
-  const frozen = t%40>28, step = frozen ? 0 : Math.floor(t/3)%4;
-  const sway = [0,1,0,-1][step], x = 66 + sway, wood = "#5b4a42", dark = "#33282a", light = "#8a766a";
-  // Beine
-  const lift = step===1 ? 3 : 0, lift2 = step===3 ? 3 : 0;
-  rect(x+2,42,4,21-lift,wood); rect(x+12,42,4,21-lift2,wood);
-  rect(x+1,62-lift,6,2,dark); rect(x+11,62-lift2,6,2,dark); rect(x+3,48,1,9,light); rect(x+13,45,1,11,dark);
-  // Rumpf und lange Arme
-  rect(x,22,18,22,wood); rect(x+3,25,3,14,dark); rect(x+11,23,2,18,light); rect(x+7,33,4,9,dark);
-  rect(x-5,23+sway,4,30,wood); rect(x+19,23-sway,4,30,wood); rect(x-6,52+sway,2,6,dark); rect(x-2,52+sway,2,4,dark); rect(x+21,52-sway,2,6,dark);
-  // Kopf mit Ästen
-  rect(x+2,6,14,17,wood); rect(x+4,8,10,3,light); rect(x+7,18,4,5,dark);
-  rect(x-1,2,3,9,dark); rect(x-4,1,4,2,dark); rect(x+15,0,3,10,dark); rect(x+18,3,5,2,dark); rect(x+8,1,2,6,dark);
-  const eye = frozen || t%11 ? "#ff8a1f" : "#7a3a10";
-  rect(x+4,13,3,3,eye); rect(x+11,13,3,3,eye);
-  if(frozen){ rect(x+3,12,5,5,"#ff8a1f33"); rect(x+10,12,5,5,"#ff8a1f33"); }
-});
+  const frozen = t%44>30, step = frozen ? 0 : [0,1,0,-1][Math.floor(t/3)%4], U = 3, OX = 98, OY = 6;
+  const BARK = ["#5f534c","#524741","#6a5d55","#473d39","#5f534c","#776a61"];
+  const hash = (a,b,c)=>Math.floor(Math.abs(Math.sin(a*12.99+b*78.23+c*37.7))*43758.5)%BARK.length;
+  const dim = (hex,f)=>"#"+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(hex.substr(i,2),16)*f)).toString(16).padStart(2,"0")).join("");
+  const tx = (x,y,col)=>rect(OX+x*U, OY+y*U, U, U, col);
+  // Quader in schräger Ansicht: x,y in Texturpixeln, w Breite, h Höhe, d Tiefe
+  const cube = (x,y,w,h,d,seed)=>{
+    for(let i=d-1;i>=0;i--){
+      for(let j=0;j<h;j++) tx(x+w+i, y+j-i-1, dim(BARK[hash(i,j,seed+1)],0.62));
+      for(let k=0;k<w;k++) tx(x+k+i+1, y-i-1, dim(BARK[hash(k,i,seed+2)],1.18));
+    }
+    for(let k=0;k<w;k++) for(let j=0;j<h;j++) tx(x+k, y+j, BARK[hash(k,j,seed)]);
+  };
+  rect(OX, OY+38*U, 25*U, U, "#00000066");
+  cube(19,13+step,3,19,2,5);                                  // hinterer Arm
+  cube(7,26,3,12-Math.max(0,-step),2,9); cube(14,26,3,12-Math.max(0,step),2,11); // Beine
+  cube(7,14,11,12,3,21);                                      // Rumpf
+  cube(3,14-step,3,20,2,31);                                  // vorderer Arm
+  cube(8,4,9,10,3,41);                                        // Kopf
+  // Äste als einzelne Blockpixel
+  [[7,5],[6,4],[5,4],[4,3],[4,2],[4,1],[3,3],[2,3],[17,3],[18,2],[19,1],[19,0],[20,1],[21,1],[12,0],[12,-1],[13,0]]
+    .forEach(([x,y],i)=>tx(x,y,BARK[(i*5)%6]));
+  // Blasses Moos aus dem Pale Garden
+  const MOSS = ["#a9b0a2","#8f978a","#c2c8bb"];
+  [[7,14,4],[14,14,4],[8,4,3],[3,14-step,3],[14,26,3]].forEach(([x,y,w],i)=>{
+    for(let k=0;k<w;k++){ tx(x+k,y,MOSS[(k+i)%3]); if((k*3+i)%4<2) tx(x+k,y+1,MOSS[(k+i+1)%3]); if((k+i)%3===0) tx(x+k,y+2,MOSS[1]); }
+  });
+  // Augen und Maul
+  const eye = frozen || t%13 ? "#fc8a1d" : "#8a4a14";
+  [[9,8],[14,8]].forEach(([x,y])=>{ tx(x,y,eye); tx(x+1,y,eye); tx(x,y+1,"#d96a0b"); tx(x+1,y+1,"#ffc04a"); });
+  for(let k=10;k<15;k++){ tx(k,11,"#1e1917"); if(k%2) tx(k,12,"#1e1917"); }
+}, 2);
 // Alle Animationen, die zu einem Spieler gehören
 function artsFor(name, hole){
   const n = name.toLowerCase(), arts = [], creeper = champOf("Creeper")===n;
@@ -1168,6 +1184,7 @@ function playersPage(){
   // Champions mit Animation erscheinen auch ohne eigenen Eintrag
   const champs = ["Crystal","LT Cart","HT Cart","Creeper","Netherite Pot"].map(champOf).filter(Boolean);
   players.forEach(q=>{ if(champs.includes(q[0].toLowerCase()) && !entries.some(e=>same(e[0],q[0]))) entries.push([q[0],""]); });
+  if(!entries.some(e=>same(e[0],"CreakingMan"))) entries.push(["CreakingMan","Beispiel: steht still, solange du hinsiehst."]);
   if(!entries.length) box.textContent = "Noch keine Einträge.";
   entries.forEach(([name,text,tags])=>{
     const card = document.createElement("article"), body = document.createElement("div"), h = document.createElement("h2"), line = document.createElement("div"), p = document.createElement("p");
