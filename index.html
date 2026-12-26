@@ -324,6 +324,7 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 .badge{border:0;background:#06030d99;padding:1px 4px;gap:2px}
 .badge .mi{width:11px;height:11px}
 .badge .icon{width:14px;height:14px}
+#about .style-god h2,#about .style-god p{text-shadow:0 1px 3px #000,0 0 6px #000}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -1060,9 +1061,62 @@ function champBadges(name){
   });
   return row;
 }
+// Langsam drehender Jupiter für den God-Tag
+const isGod = tags => (tags||[]).some(x=>x[0].toLowerCase()==="god");
+const jupiterArt = () => animation((rect,t)=>{
+  const cx = 60, cy = 32, r = 20, turn = t*0.014;
+  // Ringe: front=false liegt hinter dem Planeten, true davor
+  const ring = front => {
+    [[28,"#c9a37a"],[30,"#f0d9b5"],[32,"#8a6a52"],[34,"#e8c393"]].forEach(([rx,col],k)=>{
+      for(let i=0;i<170;i++){
+        const a = i/170*Math.PI*2 + turn*(1.6-k*0.2);
+        if((Math.sin(a)>0)!==front) continue;
+        const x = Math.cos(a)*rx;
+        rect(cx+x, cy+Math.sin(a)*rx*0.28 - x*0.2, 1,1, i%9 ? col : "#fff6e0");
+      }
+    });
+  };
+  const bands = ["#8a5a3c","#c98f5f","#f0d9b5","#b9714a","#e8c393","#fff0d6","#d59a68","#a8643f","#edd0a4","#c48a5e","#7d5138"];
+  for(let i=0;i<24;i++) rect((i*41)%96, (i*29)%64, 1,1, (i+Math.floor(t/6))%5 ? "#ffe9a8" : "#ffffff");
+  ring(false);
+  for(let y=-r;y<=r;y++){
+    const half = Math.floor(Math.sqrt(r*r-y*y));
+    for(let x=-half;x<=half;x++){
+      const lon = Math.asin(x/(half+0.5)) + turn;
+      const wave = Math.sin(lon*5+y*0.35)*1.2 + Math.sin(lon*11-y*0.2)*0.6;
+      const band = Math.max(0, Math.min(10, Math.floor((y+wave+r)/(2*r+1)*11)));
+      let col = bands[band];
+      // Großer Roter Fleck wandert mit der Drehung mit
+      const dl = Math.atan2(Math.sin(lon-1), Math.cos(lon-1)), spot = (dl/0.36)**2 + ((y-9)/4.5)**2;
+      if(spot<1) col = spot<0.35 ? "#a83a24" : "#cf5a35";
+      rect(cx+x, cy+y, 1,1, col);
+      if(x > half*0.55) rect(cx+x, cy+y, 1,1, x > half*0.82 ? "#1a0c0899" : "#1a0c0855"); // Schattenseite
+    }
+  }
+  ring(true);
+});
+// Creaking: stakst ruckartig, erstarrt ab und zu, Augen glühen orange
+const creakingArt = () => animation((rect,t)=>{
+  const frozen = t%40>28, step = frozen ? 0 : Math.floor(t/3)%4;
+  const sway = [0,1,0,-1][step], x = 66 + sway, wood = "#5b4a42", dark = "#33282a", light = "#8a766a";
+  // Beine
+  const lift = step===1 ? 3 : 0, lift2 = step===3 ? 3 : 0;
+  rect(x+2,42,4,21-lift,wood); rect(x+12,42,4,21-lift2,wood);
+  rect(x+1,62-lift,6,2,dark); rect(x+11,62-lift2,6,2,dark); rect(x+3,48,1,9,light); rect(x+13,45,1,11,dark);
+  // Rumpf und lange Arme
+  rect(x,22,18,22,wood); rect(x+3,25,3,14,dark); rect(x+11,23,2,18,light); rect(x+7,33,4,9,dark);
+  rect(x-5,23+sway,4,30,wood); rect(x+19,23-sway,4,30,wood); rect(x-6,52+sway,2,6,dark); rect(x-2,52+sway,2,4,dark); rect(x+21,52-sway,2,6,dark);
+  // Kopf mit Ästen
+  rect(x+2,6,14,17,wood); rect(x+4,8,10,3,light); rect(x+7,18,4,5,dark);
+  rect(x-1,2,3,9,dark); rect(x-4,1,4,2,dark); rect(x+15,0,3,10,dark); rect(x+18,3,5,2,dark); rect(x+8,1,2,6,dark);
+  const eye = frozen || t%11 ? "#ff8a1f" : "#7a3a10";
+  rect(x+4,13,3,3,eye); rect(x+11,13,3,3,eye);
+  if(frozen){ rect(x+3,12,5,5,"#ff8a1f33"); rect(x+10,12,5,5,"#ff8a1f33"); }
+});
 // Alle Animationen, die zu einem Spieler gehören
 function artsFor(name, hole){
   const n = name.toLowerCase(), arts = [], creeper = champOf("Creeper")===n;
+  if(n==="creakingman") arts.push(creakingArt());
   if(champOf("Crystal")===n) arts.push(crystalArt(false));
   // LT Cart + Creeper: nur der Creeper
   if(champOf("HT Cart")===n || (champOf("LT Cart")===n && !creeper)) arts.push(tntCart());
@@ -1082,6 +1136,7 @@ function showAbout(name, text, tags, place){
   const stage = box.querySelector(".stage");
   stage.before(champBadges(name));
   if((tags||[]).some(x=>["kaiser","könig"].includes(x[0].toLowerCase()))) stage.append(blackHole());
+  if(isGod(tags)) stage.append(jupiterArt());
   stage.append(...artsFor(name, !!stage.firstChild));
   stage.append(skin3d(name));
   box.querySelector(".desc").textContent = text || "Noch keine Beschreibung.";
@@ -1141,7 +1196,12 @@ function playersPage(){
     body.append(h,line,champBadges(name),p); card.append(skin(name,"big"), body);
     const hole = king || main==="Kaiser";
     if(hole) card.append(blackHole());
-    card.append(...artsFor(name, hole));
+    if(isGod(tags)){
+      const jupiter = jupiterArt();
+      if(hole) jupiter.className += " mini m2";
+      card.append(jupiter);
+    }
+    card.append(...artsFor(name, hole || isGod(tags)));
     card.tabIndex = 0;
     card.onclick = ()=>showAbout(name, text, tags);
     card.onkeydown = e=>{ if(e.key==="Enter") showAbout(name, text, tags); };
