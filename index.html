@@ -306,6 +306,9 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 #profile .tags{justify-content:center}
 #profile .desc{white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;margin:10px 0 14px}
 #profile .back{display:block;margin:12px auto 0;color:#c4a5ff;font:inherit;cursor:pointer}
+/* Hellere Skins */
+#list li img,#about article>img,td img,#profile .big{filter:brightness(1.3) saturate(1.15) drop-shadow(0 2px 6px #9b5cff88)}
+.view3d{filter:brightness(1.2) saturate(1.15) drop-shadow(-6px 0 10px #ff7a4566) drop-shadow(6px 0 14px #9b5cff88)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -481,8 +484,8 @@ function skin3d(name){
       });
     // Shader-Look: weniger Grundlicht, warmes Licht von der Kamera
     if(viewer.globalLight && viewer.cameraLight){
-      viewer.globalLight.color.set("#b9a4ff");
-      viewer.globalLight.intensity *= 0.75;
+      viewer.globalLight.color.set("#ffffff");
+      viewer.globalLight.intensity *= 1.15;
       viewer.cameraLight.color.set("#ffd2a1");
       viewer.cameraLight.intensity *= 1.8;
     }
