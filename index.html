@@ -607,8 +607,11 @@ function render(){
   list.className = "";
   if(m<0 && legacy) addGod();
   rows.forEach((p,i)=>{
-    const name = p[0], pts = m<0 ? total(p) : R[p[m+1]][0];
-    const rank = m>=0 ? p[m+1] : i===0 ? "Champion"
+    const value = q => m<0 ? total(q) : R[q[m+1]][0];
+    const name = p[0], pts = value(p);
+    // Gleiche Punkte = gleicher Platz, der nächste Platz wird übersprungen (10, 10, 12)
+    const place = rows.findIndex(q=>value(q)===pts) + 1;
+    const rank = m>=0 ? p[m+1] : place===1 ? "Champion"
       : Object.keys(R).filter(k=>R[k][1]!==null && pts>=R[k][1]).pop();
     if(!name.toLowerCase().includes(search.value.trim().toLowerCase())) return;
     const full = view(players.find(q=>q[0]===name));
@@ -617,8 +620,8 @@ function render(){
       return `<span class="chip${R[r]?"":" none"}" style="--c:${R[r]?color(r):"#3a2d5c"}" title="${mode}: ${R[r]?r:"–"}">${mi(mode)}${R[r]?icon(r):"<i>–</i>"}</span>${top}`;
     }).join("")+'</div>';
     const li = document.createElement("li");
-    li.className = ["first","second","third"][i] || "";
-    li.innerHTML = `<div class="pos">${i+1}.</div>
+    li.className = ["first","second","third"][place-1] || "";
+    li.innerHTML = `<div class="pos">${place}.</div>
       <span></span>
       <div><div class="name"></div><div class="pts">${pts} Punkte ${m<0?"":primeText(name,[current])}</div>${subs}</div>
       <div class="rank" style="--c:${color(rank)}">${icon(rank)}${rank}</div>`;
@@ -877,9 +880,11 @@ async function statsPage(){
 }
 // Platz 1–3 der Active-Tierliste mit ihrem Overall-Rang
 function topThree(){
-  return players.map(p=>p.map((v,i)=> i && isRetired(p[0], modes[i-1]) ? "" : v))
-    .filter(p=>total(p)>0).sort((a,b)=>total(b)-total(a)).slice(0,3)
-    .map((p,i)=>({name:p[0], place:i+1, rank: i===0 ? "Champion" : Object.keys(R).filter(k=>R[k][1]!==null && total(p)>=R[k][1]).pop()}));
+  const list = players.map(p=>p.map((v,i)=> i && isRetired(p[0], modes[i-1]) ? "" : v))
+    .filter(p=>total(p)>0).sort((a,b)=>total(b)-total(a));
+  return list.map(p=>{ const place = list.findIndex(q=>total(q)===total(p)) + 1;
+    return {name:p[0], place, rank: place===1 ? "Champion" : Object.keys(R).filter(k=>R[k][1]!==null && total(p)>=R[k][1]).pop()}; })
+    .filter(t=>t.place<=3);
 }
 // Verzierungen passend zur Rolle
 const EMBLEMS = {
