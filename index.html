@@ -325,6 +325,13 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 .badge .mi{width:11px;height:11px}
 .badge .icon{width:14px;height:14px}
 #about .style-god h2,#about .style-god p{text-shadow:0 1px 3px #000,0 0 6px #000}
+.wisps{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;z-index:3}
+.wisps i{position:absolute;width:5px;height:5px;background:#ff9b30;box-shadow:0 0 0 1px #ffc04a,0 0 8px 3px #ff8a1f99;animation-name:wander,flicker;animation-timing-function:ease-in-out,steps(3);animation-iteration-count:infinite,infinite}
+@keyframes wander{0%,100%{left:var(--x0);top:var(--y0)}25%{left:var(--x1);top:var(--y1)}50%{left:var(--x2);top:var(--y2)}75%{left:var(--x3);top:var(--y3)}}
+@keyframes flicker{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.wisps{display:none}}
+/* Irrlicht-Ebene muss die ganze Karte bedecken (schlägt die allgemeine Regel für Karteninhalte) */
+#about article>div.wisps:not(.win){position:absolute;inset:0;z-index:3}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -1095,40 +1102,49 @@ const jupiterArt = () => animation((rect,t)=>{
   }
   ring(true);
 });
-// Creaking im Minecraft-Stil: Quader aus gleich großen Texturpixeln, Front/Seite/Oberseite unterschiedlich hell
+// Grauer Creaking-Baum (Blasseiche) im Minecraft-Stil, mit hängendem Moos und pochendem Creaking-Herz
 const creakingArt = () => animation((rect,t)=>{
-  const frozen = t%44>30, step = frozen ? 0 : [0,1,0,-1][Math.floor(t/3)%4], U = 3, OX = 98, OY = 6;
-  const BARK = ["#5f534c","#524741","#6a5d55","#473d39","#5f534c","#776a61"];
-  const hash = (a,b,c)=>Math.floor(Math.abs(Math.sin(a*12.99+b*78.23+c*37.7))*43758.5)%BARK.length;
-  const dim = (hex,f)=>"#"+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(hex.substr(i,2),16)*f)).toString(16).padStart(2,"0")).join("");
+  const U = 4, OX = 96, OY = 0;
+  const hash = (a,b)=>Math.floor(Math.abs(Math.sin(a*12.99+b*78.23))*43758.5);
   const tx = (x,y,col)=>rect(OX+x*U, OY+y*U, U, U, col);
-  // Quader in schräger Ansicht: x,y in Texturpixeln, w Breite, h Höhe, d Tiefe
-  const cube = (x,y,w,h,d,seed)=>{
-    for(let i=d-1;i>=0;i--){
-      for(let j=0;j<h;j++) tx(x+w+i, y+j-i-1, dim(BARK[hash(i,j,seed+1)],0.62));
-      for(let k=0;k<w;k++) tx(x+k+i+1, y-i-1, dim(BARK[hash(k,i,seed+2)],1.18));
+  const LEAF = ["#7d8278","#8f948a","#a3a89d","#6b7066","#989d92"], BARK = ["#6e6562","#5b5351","#80766f","#4a4342"];
+  rect(OX+2*U, 31*U, 20*U, U, "#00000066");
+  // Stamm mit Wurzeln
+  for(let y=12;y<31;y++) for(let x=9;x<15;x++) tx(x,y,BARK[x===14?3:x===9?2:hash(x,Math.floor(y/3))%3]);
+  [[7,30],[8,30],[8,29],[15,30],[16,30],[15,29],[8,15],[7,14],[15,17],[16,16],[17,15]].forEach(([x,y],i)=>tx(x,y,BARK[i%3]));
+  // Blätterkrone aus Blöcken
+  [[7,0,10,4],[3,3,18,5],[1,6,8,5],[15,6,8,5],[6,8,12,4]].forEach(([x,y,w,h])=>{
+    for(let i=x;i<x+w;i++) for(let j=y;j<y+h;j++){
+      if((i===x||i===x+w-1) && (j===y||j===y+h-1)) continue;
+      tx(i,j,LEAF[hash(i,j)%5]);
     }
-    for(let k=0;k<w;k++) for(let j=0;j<h;j++) tx(x+k, y+j, BARK[hash(k,j,seed)]);
-  };
-  rect(OX, OY+38*U, 25*U, U, "#00000066");
-  cube(19,13+step,3,19,2,5);                                  // hinterer Arm
-  cube(7,26,3,12-Math.max(0,-step),2,9); cube(14,26,3,12-Math.max(0,step),2,11); // Beine
-  cube(7,14,11,12,3,21);                                      // Rumpf
-  cube(3,14-step,3,20,2,31);                                  // vorderer Arm
-  cube(8,4,9,10,3,41);                                        // Kopf
-  // Äste als einzelne Blockpixel
-  [[7,5],[6,4],[5,4],[4,3],[4,2],[4,1],[3,3],[2,3],[17,3],[18,2],[19,1],[19,0],[20,1],[21,1],[12,0],[12,-1],[13,0]]
-    .forEach(([x,y],i)=>tx(x,y,BARK[(i*5)%6]));
-  // Blasses Moos aus dem Pale Garden
-  const MOSS = ["#a9b0a2","#8f978a","#c2c8bb"];
-  [[7,14,4],[14,14,4],[8,4,3],[3,14-step,3],[14,26,3]].forEach(([x,y,w],i)=>{
-    for(let k=0;k<w;k++){ tx(x+k,y,MOSS[(k+i)%3]); if((k*3+i)%4<2) tx(x+k,y+1,MOSS[(k+i+1)%3]); if((k+i)%3===0) tx(x+k,y+2,MOSS[1]); }
   });
-  // Augen und Maul
-  const eye = frozen || t%13 ? "#fc8a1d" : "#8a4a14";
-  [[9,8],[14,8]].forEach(([x,y])=>{ tx(x,y,eye); tx(x+1,y,eye); tx(x,y+1,"#d96a0b"); tx(x+1,y+1,"#ffc04a"); });
-  for(let k=10;k<15;k++){ tx(k,11,"#1e1917"); if(k%2) tx(k,12,"#1e1917"); }
+  // Hängendes Blassmoos, wiegt sich leicht
+  [[2,11,6],[4,11,3],[6,12,8],[8,12,4],[16,12,6],[18,11,9],[21,11,4],[12,12,2]].forEach(([x,y,n],k)=>{
+    for(let j=0;j<n;j++){
+      const sway = j>n/2 ? Math.round(Math.sin(t*0.25+k))*2 : 0;
+      rect(OX+x*U+sway+1, (y+j)*U, j===n-1?1:2, U, j%2?"#a9b0a2":"#c0c6b9");
+    }
+  });
+  // Creaking-Herz im Stamm
+  const on = t%16<8;
+  for(let y=18;y<23;y++) for(let x=10;x<14;x++) tx(x,y,"#2e2725");
+  [[11,19],[12,20],[11,21],[12,19]].forEach(([x,y])=>tx(x,y,on?"#fc8a1d":"#8a4a14"));
+  tx(11,20,on?"#ffc04a":"#c2660f");
 }, 2);
+// Orange Irrlichter, die über die ganze Karte schwirren
+function wisps(){
+  const layer = document.createElement("div");
+  layer.className = "wisps"; layer.setAttribute("aria-hidden","true");
+  const pos = n => (n*37+11)%96;
+  for(let i=0;i<16;i++){
+    const w = document.createElement("i");
+    w.style.cssText = [0,1,2,3].map(k=>`--x${k}:${pos(i*4+k*3+i)}%;--y${k}:${pos(i*7+k*5+2)}%`).join(";")
+      +`;animation-duration:${9+i%5*2}s,${1.1+i%3*0.4}s;animation-delay:-${i*1.3}s,-${i*0.2}s`;
+    layer.append(w);
+  }
+  return layer;
+}
 // Alle Animationen, die zu einem Spieler gehören
 function artsFor(name, hole){
   const n = name.toLowerCase(), arts = [], creeper = champOf("Creeper")===n;
@@ -1140,6 +1156,7 @@ function artsFor(name, hole){
   if(champOf("Netherite Pot")===n) arts.push(potArt());
   // Mehrere (oder schwarzes Loch dahinter): kleiner und auf die Ecken verteilt
   if(arts.length>1 || hole) arts.forEach((cv,i)=>cv.className += " mini m"+i);
+  if(n==="creakingman") arts.push(wisps());
   return arts;
 }
 // Fenster zu einer Player-Karte: Beschreibung, großer Skin, Wechsel zu den Tiers
@@ -1184,7 +1201,7 @@ function playersPage(){
   // Champions mit Animation erscheinen auch ohne eigenen Eintrag
   const champs = ["Crystal","LT Cart","HT Cart","Creeper","Netherite Pot"].map(champOf).filter(Boolean);
   players.forEach(q=>{ if(champs.includes(q[0].toLowerCase()) && !entries.some(e=>same(e[0],q[0]))) entries.push([q[0],""]); });
-  if(!entries.some(e=>same(e[0],"CreakingMan"))) entries.push(["CreakingMan","Beispiel: steht still, solange du hinsiehst."]);
+  if(!entries.some(e=>same(e[0],"CreakingMan"))) entries.push(["CreakingMan","Beispiel: Hüter des blassen Gartens."]);
   if(!entries.length) box.textContent = "Noch keine Einträge.";
   entries.forEach(([name,text,tags])=>{
     const card = document.createElement("article"), body = document.createElement("div"), h = document.createElement("h2"), line = document.createElement("div"), p = document.createElement("p");
