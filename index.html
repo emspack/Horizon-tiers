@@ -332,6 +332,13 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 @media(prefers-reduced-motion:reduce){.wisps{display:none}}
 /* Irrlicht-Ebene muss die ganze Karte bedecken (schlägt die allgemeine Regel für Karteninhalte) */
 #about article>div.wisps:not(.win){position:absolute;inset:0;z-index:3}
+/* Breite Bildschirme: Animationen komplett in die Karte einpassen statt abzuschneiden */
+@media(min-width:600px){
+  #about article>canvas.blackhole,.stage>canvas.blackhole{object-fit:contain;object-position:right center}
+  #about article>canvas.blackhole:not(.crystal){-webkit-mask-image:radial-gradient(ellipse 60% 90% at 78% 50%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 60% 90% at 78% 50%,#000 45%,transparent 100%)}
+  #about article{min-height:220px}
+}
+#about article>canvas.blackhole.hole,.stage>canvas.blackhole.hole{object-fit:cover;object-position:right center;-webkit-mask-image:none;mask-image:none}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -900,8 +907,8 @@ document.body.append($("profile"));
 // Animiertes, verpixeltes schwarzes Loch für Kaiser
 function blackHole(){
   const cv = document.createElement("canvas");
-  cv.className = "blackhole"; cv.width = 96; cv.height = 64; cv.setAttribute("aria-hidden","true");
-  const c = cv.getContext("2d"), cx = 62, cy = 32, colors = ["#fff3a0","#ffd24a","#ff8a3d","#b57bff","#6d28d9"];
+  cv.className = "blackhole hole"; cv.width = 96; cv.height = 64; cv.setAttribute("aria-hidden","true");
+  const c = cv.getContext("2d"), cy = 32, colors = ["#fff3a0","#ffd24a","#ff8a3d","#b57bff","#6d28d9"];
   const still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const px = (x,y,col)=>{ c.fillStyle = col; c.fillRect(Math.round(x),Math.round(y),1,1); };
   let t = 0, last = 0, seen = false;
@@ -910,8 +917,11 @@ function blackHole(){
     seen = seen || cv.isConnected;
     if(now-last > 70){
       last = now; t += 0.025;
-      c.fillStyle = "#06030c"; c.fillRect(0,0,96,64);
-      for(let i=0;i<30;i++) px((i*37)%96, (i*53)%64, i%4 ? "#4c3a7a" : "#ffffff");
+      // Zeichenfläche im Seitenverhältnis der Karte, damit der Weltraum sie ganz füllt
+      const W = cv.clientHeight ? Math.max(96, Math.round(64*cv.clientWidth/cv.clientHeight)) : 96, cx = W-34;
+      if(cv.width !== W) cv.width = W;
+      c.fillStyle = "#06030c"; c.fillRect(0,0,W,64);
+      for(let i=0;i<W/3;i++) px((i*37+i*i)%W, (i*53)%64, i%4 ? "#4c3a7a" : "#ffffff");
       for(let i=0;i<260;i++){
         const r = 11 + ((i*7.3 - t*9) % 26 + 26) % 26, a = i*2.4 + t*22/r*4;
         px(cx+Math.cos(a)*r*1.35, cy+Math.sin(a)*r*0.55, colors[Math.min(4, Math.floor((r-11)/5.5))]);
