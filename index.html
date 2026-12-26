@@ -315,6 +315,15 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 .blackhole.mini.m1{transform:scale(.55);transform-origin:100% 100%}
 .blackhole.mini.m2{transform:scale(.55);transform-origin:45% 0}
 .blackhole.mini.m3{transform:scale(.55);transform-origin:45% 100%}
+.badges{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:1px 7px 1px 5px;border:1px solid #ffd24a;border-radius:6px;background:#06030dd9;color:#ffe27a;font-size:.65rem;white-space:nowrap}
+.badge .mi{width:13px;height:13px;margin:0}
+.badge .icon{width:17px;height:17px}
+#profile .badges{justify-content:center}
+.badges{gap:6px}
+.badge{border:0;background:#06030d99;padding:1px 4px;gap:2px}
+.badge .mi{width:11px;height:11px}
+.badge .icon{width:14px;height:14px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -1041,6 +1050,16 @@ const potArt = () => animation((rect,t)=>{
   rect(61,y+28,3,10,"#ffffffaa"); rect(64,y+24,2,3,"#ffffffaa");
   for(let i=0;i<4;i++){ const py = y-((t+i*5)%14); rect(68+Math.sin(t/2+i*2)*7,py+2,2,2,"#6b5a80aa"); }
 });
+// Kleine Abzeichen für alle aktiven Champion-Ränge eines Spielers
+function champBadges(name){
+  const row = document.createElement("div"); row.className = "badges";
+  modes.filter(m=>champOf(m)===name.toLowerCase()).forEach(m=>{
+    const b = document.createElement("span");
+    b.className = "badge"; b.title = m+" Champion"; b.innerHTML = icon("Champion")+mi(m);
+    row.append(b);
+  });
+  return row;
+}
 // Alle Animationen, die zu einem Spieler gehören
 function artsFor(name, hole){
   const n = name.toLowerCase(), arts = [], creeper = champOf("Creeper")===n;
@@ -1061,6 +1080,7 @@ function showAbout(name, text, tags, place){
   box.querySelector(".x").onclick = ()=>box.close();
   (tags||[]).forEach(([label,col])=>{ const tag = document.createElement("span"); tag.className = "tag"; tag.style.cssText = "--c:"+(COLORS[col]||COLORS.lila); tag.textContent = label; box.querySelector(".tags").append(tag); });
   const stage = box.querySelector(".stage");
+  stage.before(champBadges(name));
   if((tags||[]).some(x=>["kaiser","könig"].includes(x[0].toLowerCase()))) stage.append(blackHole());
   stage.append(...artsFor(name, !!stage.firstChild));
   stage.append(skin3d(name));
@@ -1118,7 +1138,7 @@ function playersPage(){
           <path stroke-width="2" d="M8 46C22 22 46 40 66 24S98 6 116 10c-8 2-12 10-6 13 5 2 8-4 4-6"/>
           <circle cx="90" cy="14" r="2.5" fill="currentColor"/></svg>`).join(""));
     }
-    body.append(h,line,p); card.append(skin(name,"big"), body);
+    body.append(h,line,champBadges(name),p); card.append(skin(name,"big"), body);
     const hole = king || main==="Kaiser";
     if(hole) card.append(blackHole());
     card.append(...artsFor(name, hole));
