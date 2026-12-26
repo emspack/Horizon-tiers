@@ -339,6 +339,8 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
   #about article{min-height:220px}
 }
 #about article>canvas.blackhole.hole,.stage>canvas.blackhole.hole{object-fit:cover;object-position:right center;-webkit-mask-image:none;mask-image:none}
+/* Viele Spalten: Spielername bleibt beim seitlichen Wischen stehen */
+#table th:first-child,#table td:first-child{position:sticky;left:0;background:#0d0919;z-index:1}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -849,7 +851,7 @@ for(let i=0;i<22;i++){ // Glühwürmchen
 document.querySelectorAll(".back").forEach(a=>a.onclick = e=>{ e.preventDefault(); location.hash = "home"; route(); scrollTo(0,0); });
 // Stats aus stats-<season>.json (schreibt das Plugin HorizonStats)
 const seasons = ["Horizon 1","Horizon 2","Horizon 3","Horizon 4","Christmas"];
-const columns = ["Spieler","Blocks mined","Kills","Deaths"];
+const columns = ["Spieler","Blocks mined","Kills","Deaths","Playtime","Villager Resets","Gamemode Changes","Diamonds mined","Ancient Debris","Times traded","Blocks traveled"];
 let season = 3, sortBy = 1;
 async function statsPage(){
   const bar = $("seasons"); bar.innerHTML = "";
@@ -866,8 +868,8 @@ async function statsPage(){
   } catch(e){}
   if(wanted!==season) return;
   const demo = missing && !Object.keys(data).length;
-  if(demo) players.forEach((p,i)=>{ data[p[0]] = [48000-i*4100+wanted*700, 120-i*11+wanted*3, 12+i*4+wanted]; });
-  const rows = Object.entries(data).map(([n,v])=>[n,...v]).sort((a,b)=>b[sortBy]-a[sortBy]);
+  if(demo) players.forEach((p,i)=>{ data[p[0]] = [48000-i*4100+wanted*700, 120-i*11+wanted*3, 12+i*4+wanted, 360000-i*29000, 40-i*3, i%4, 310-i*27, 44-i*4, 520-i*47, 910000-i*81000]; });
+  const rows = Object.entries(data).map(([n,v])=>[n,...columns.slice(1).map((c,i)=>v[i]??null)]).sort((a,b)=>b[sortBy]-a[sortBy]);
   note.textContent = demo ? "Beispielwerte, weil noch keine Daten geladen sind." : rows.length ? "" : "Noch keine Stats für diese Season.";
   table.innerHTML = "";
   if(!rows.length) return;
@@ -875,7 +877,7 @@ async function statsPage(){
   columns.forEach((t,i)=>{ const th = document.createElement("th"); th.textContent = t+(i===sortBy?" ▼":""); if(i) th.onclick = ()=>{ sortBy = i; statsPage(); }; head.append(th); });
   rows.forEach(r=>{
     const tr = table.insertRow();
-    r.forEach((val,i)=>{ const td = tr.insertCell(); if(i) td.textContent = Number(val).toLocaleString("de-DE"); else td.append(skin(val), val); });
+    r.forEach((val,i)=>{ const td = tr.insertCell(); if(i) td.textContent = val===null ? "–" : columns[i]==="Playtime" ? Math.floor(val/3600)+" h "+Math.floor(val%3600/60)+" min" : Number(val).toLocaleString("de-DE"); else td.append(skin(val), val); });
   });
 }
 // Platz 1–3 der Active-Tierliste mit ihrem Overall-Rang
