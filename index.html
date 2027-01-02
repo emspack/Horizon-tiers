@@ -86,15 +86,15 @@ nav button{border:0;border-radius:11px;padding:10px 16px;transition:background .
 nav button:hover{background:#21163d;color:#f1edff}
 nav button[aria-selected=true]{background:linear-gradient(135deg,#9b5cff,#6d28d9);color:#fff;box-shadow:0 4px 18px #7c3aed77}
 nav .mi{width:20px;height:20px}
-#list{gap:10px}
-#list li{background:linear-gradient(100deg,#171029,#0f0a1c);border-radius:16px;transition:transform .15s,border-color .15s,box-shadow .15s}
-#list li:hover,#list li:focus-visible{transform:translateY(-2px);border-color:#9b5cff;box-shadow:0 8px 28px #6d28d955;outline:none}
-#list li.first{background:linear-gradient(100deg,#46208a,#1a0f33 70%);border-color:#d8b4fe;box-shadow:0 0 32px #9b5cff66}
-#list li.second{border-color:#c9d1e0aa}
-#list li.third{border-color:#d9874aaa}
-#list li.second .pos{background:linear-gradient(160deg,#eef2fa,#8b95aa);color:#141826}
-#list li.third .pos{background:linear-gradient(160deg,#ffb47a,#8a4a22);color:#220f03}
-#list li.first .pos{background:linear-gradient(160deg,#ffe98a,#c084fc);color:#1d0a38}
+:is(#list,#glist){gap:10px}
+:is(#list,#glist) li{background:linear-gradient(100deg,#171029,#0f0a1c);border-radius:16px;transition:transform .15s,border-color .15s,box-shadow .15s}
+:is(#list,#glist) li:hover,:is(#list,#glist) li:focus-visible{transform:translateY(-2px);border-color:#9b5cff;box-shadow:0 8px 28px #6d28d955;outline:none}
+:is(#list,#glist) li.first{background:linear-gradient(100deg,#46208a,#1a0f33 70%);border-color:#d8b4fe;box-shadow:0 0 32px #9b5cff66}
+:is(#list,#glist) li.second{border-color:#c9d1e0aa}
+:is(#list,#glist) li.third{border-color:#d9874aaa}
+:is(#list,#glist) li.second .pos{background:linear-gradient(160deg,#eef2fa,#8b95aa);color:#141826}
+:is(#list,#glist) li.third .pos{background:linear-gradient(160deg,#ffb47a,#8a4a22);color:#220f03}
+:is(#list,#glist) li.first .pos{background:linear-gradient(160deg,#ffe98a,#c084fc);color:#1d0a38}
 .name{font-size:1.2rem;font-weight:800}
 .sub{border:1px solid #ffffff14;background:#06030dbb}
 .rank{background:#06030d99;box-shadow:inset 0 0 14px #9b5cff22;border-radius:12px;padding:8px 14px}
@@ -112,47 +112,47 @@ footer{text-align:center;color:#6f668c;font-size:.75rem;padding-top:32px}
 #profile .ranks button{font:inherit;font-size:.8rem;color:var(--c);cursor:pointer;text-align:left;min-height:44px}
 #profile .ranks button:hover{border-color:var(--c)}
 .hint{text-align:center;color:#9d92bd;font-size:.75rem;margin-bottom:12px}
-#list.cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-#list.cards li{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:8px;text-align:center;padding:14px 10px;position:relative;min-width:0}
-#list.cards .pos{position:absolute;top:0;left:0;margin:0;width:44px;height:34px;font-size:1rem;clip-path:none;border-radius:0 0 12px 0}
-#list.cards li img{width:100px;height:110px;margin-top:14px}
-#list.cards li>div{min-width:0;max-width:100%}
-#list.cards .name{font-size:1rem}
-#list.cards .rank{min-width:0;margin-top:auto;justify-content:center;align-self:stretch}
-#list li{grid-template-columns:52px 56px 1fr auto;gap:12px;padding:8px 12px 8px 0}
-#list li .pos{margin:-8px 0}
-#list li img{width:56px;height:60px;margin:0;filter:drop-shadow(0 3px 6px #9b5cff88)}
-#list .name{font-size:1.05rem;line-height:1.2}
-#list .subs{gap:4px;margin-top:5px;align-items:center}
+:is(#list,#glist).cards{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+:is(#list,#glist).cards li{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;gap:8px;text-align:center;padding:14px 10px;position:relative;min-width:0}
+:is(#list,#glist).cards .pos{position:absolute;top:0;left:0;margin:0;width:44px;height:34px;font-size:1rem;clip-path:none;border-radius:0 0 12px 0}
+:is(#list,#glist).cards li img{width:100px;height:110px;margin-top:14px}
+:is(#list,#glist).cards li>div{min-width:0;max-width:100%}
+:is(#list,#glist).cards .name{font-size:1rem}
+:is(#list,#glist).cards .rank{min-width:0;margin-top:auto;justify-content:center;align-self:stretch}
+:is(#list,#glist) li{grid-template-columns:52px 56px 1fr auto;gap:12px;padding:8px 12px 8px 0}
+:is(#list,#glist) li .pos{margin:-8px 0}
+:is(#list,#glist) li img{width:56px;height:60px;margin:0;filter:drop-shadow(0 3px 6px #9b5cff88)}
+:is(#list,#glist) .name{font-size:1.05rem;line-height:1.2}
+:is(#list,#glist) .subs{gap:4px;margin-top:5px;align-items:center}
 .chip{display:flex;flex-direction:column;align-items:center;width:30px;padding:2px 0;border:1px solid var(--c);border-radius:8px;background:#06030dbb}
 .chip .mi{width:12px;height:12px;margin:0}
 .chip .icon{width:22px;height:22px}
 .chip i{height:22px;line-height:22px;font-style:normal;color:#6f668c;font-size:.7rem}
 .chip.none{opacity:.55}
-#list .subs .prime{font-size:.7rem}
+:is(#list,#glist) .subs .prime{font-size:.7rem}
 @media(max-width:700px){
-  #list li{grid-template-columns:36px 44px 1fr auto;gap:8px;padding:6px 8px 6px 0}
-  #list li .pos{grid-row:auto;margin:-6px 0;font-size:.95rem}
-  #list li img{width:44px;height:48px}
-  #list li>div:not(.pos):not(.rank){grid-column:3;min-width:0}
-  #list .rank{grid-column:4;grid-row:1;justify-self:end;flex-direction:column;gap:0;min-width:0;width:62px;padding:4px 2px;font-size:.6rem;text-align:center}
-  #list .rank .icon{width:30px;height:30px}
+  :is(#list,#glist) li{grid-template-columns:36px 44px 1fr auto;gap:8px;padding:6px 8px 6px 0}
+  :is(#list,#glist) li .pos{grid-row:auto;margin:-6px 0;font-size:.95rem}
+  :is(#list,#glist) li img{width:44px;height:48px}
+  :is(#list,#glist) li>div:not(.pos):not(.rank){grid-column:3;min-width:0}
+  :is(#list,#glist) .rank{grid-column:4;grid-row:1;justify-self:end;flex-direction:column;gap:0;min-width:0;width:62px;padding:4px 2px;font-size:.6rem;text-align:center}
+  :is(#list,#glist) .rank .icon{width:30px;height:30px}
   .pts{font-size:.7rem}
   .chip{width:22px}
   .chip .icon{width:18px;height:18px}
   .chip i{height:18px;line-height:18px}
 }
 .view3d{display:block;margin:8px auto;cursor:grab;touch-action:none}
-#list li img{object-fit:cover;object-position:top}
+:is(#list,#glist) li img{object-fit:cover;object-position:top}
 #profile .x{position:absolute;top:10px;right:10px;width:40px;height:40px;padding:0;border-radius:50%}
 #profile h2{padding:0 40px}
 .view3d{filter:saturate(1.3) contrast(1.1) drop-shadow(-6px 0 10px #ff7a4588) drop-shadow(6px 0 14px #9b5cffaa)}
-#list li img{filter:saturate(1.3) contrast(1.12) brightness(1.05) drop-shadow(-2px 0 3px #ff9f43aa) drop-shadow(2px 2px 6px #9b5cffaa);animation:idle 3.5s ease-in-out infinite;transform-origin:bottom}
+:is(#list,#glist) li img{filter:saturate(1.3) contrast(1.12) brightness(1.05) drop-shadow(-2px 0 3px #ff9f43aa) drop-shadow(2px 2px 6px #9b5cffaa);animation:idle 3.5s ease-in-out infinite;transform-origin:bottom}
 @keyframes idle{50%{transform:translateY(-2px) rotate(.8deg)}}
-@media(prefers-reduced-motion:reduce){#list li img{animation:none}}
-#list li.god{background:linear-gradient(100deg,#5c4300,#1c1404 70%);border-color:#ffd24a;box-shadow:0 0 34px #ffc52788}
-#list li.god .pos{background:linear-gradient(160deg,#fff3a0,#e0a100);color:#2b1d00}
-#list li.god .name,#list li.god .rank{color:#ffd24a}
+@media(prefers-reduced-motion:reduce){:is(#list,#glist) li img{animation:none}}
+:is(#list,#glist) li.god{background:linear-gradient(100deg,#5c4300,#1c1404 70%);border-color:#ffd24a;box-shadow:0 0 34px #ffc52788}
+:is(#list,#glist) li.god .pos{background:linear-gradient(160deg,#fff3a0,#e0a100);color:#2b1d00}
+:is(#list,#glist) li.god .name,:is(#list,#glist) li.god .rank{color:#ffd24a}
 #home{position:relative;min-height:100vh;min-height:100svh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:32px 12px}
 #world{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
 #home>.title,#home>.menu{position:relative;z-index:2}
@@ -307,7 +307,7 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 #profile .desc{white-space:pre-wrap;overflow-wrap:anywhere;text-align:center;margin:10px 0 14px}
 #profile .back{display:block;margin:12px auto 0;color:#c4a5ff;font:inherit;cursor:pointer}
 /* Hellere Skins */
-#list li img,#about article>img,td img,#profile .big{filter:brightness(1.3) saturate(1.15) drop-shadow(0 2px 6px #9b5cff88)}
+:is(#list,#glist) li img,#about article>img,td img,#profile .big{filter:brightness(1.3) saturate(1.15) drop-shadow(0 2px 6px #9b5cff88)}
 .view3d{filter:brightness(1.2) saturate(1.15) drop-shadow(-6px 0 10px #ff7a4566) drop-shadow(6px 0 14px #9b5cff88)}
 .blackhole.crystal{opacity:.8}
 #about article>p,#about article h2,#about article p{text-shadow:0 1px 3px #000}
@@ -388,6 +388,35 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 .tbox .champ img{width:54px;height:60px}.champ small{display:block;font-size:.8rem;color:#f1edff}
 .twin{display:inline-flex;align-items:center;gap:6px;border:1px solid #ffd24a;color:#ffd24a;border-radius:999px;padding:3px 10px;margin:2px 4px 2px 0;font-size:.85rem}
 .twin .mi{width:16px;height:16px}
+#stats{position:relative}
+#grinderBtn{position:absolute;top:12px;right:16px;font:inherit;font-weight:800;color:#14062b;background:linear-gradient(90deg,#ffd24a,#ff9f43);border:0;border-radius:999px;padding:10px 16px;cursor:pointer}
+#table{border-collapse:separate;border-spacing:0 6px}
+#table th{border:0}
+#table th.on{color:#ffd24a}
+#table td{background:#140f24;border-block:1px solid #2a1c4d}
+#table td:first-child{background:#140f24;border-left:4px solid var(--p,#33245c);border-radius:12px 0 0 12px}
+#table td:last-child{border-right:1px solid #2a1c4d;border-radius:0 12px 12px 0}
+#table td.on{color:#ffd24a;font-weight:800}
+#table tr.row{cursor:pointer}
+#table tr.row:hover td,#table tr.row:focus-visible td{background:#261a4a}
+#table tr.p1{--p:#ffd24a}#table tr.p2{--p:#dbe4f5}#table tr.p3{--p:#e8995a}
+#table .nr{display:inline-block;min-width:1.8em;font-weight:800;color:var(--p,#9d92bd)}
+.gchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.gchips span{font-size:.72rem;border:1px solid #33245c;border-radius:999px;padding:2px 8px;color:#c9bfe8}
+.gchips span.top{border-color:#ffd24a;color:#ffd24a}
+#tview .tlist{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+#tview .tlist button{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;padding:18px;border-radius:20px;border-color:#4a2f8f;background:radial-gradient(circle at 100% 0,#6d28d955,transparent 60%),#120d21;box-shadow:0 8px 24px #0007}
+#tview .tlist button:hover,#tview .tlist button:focus-visible{border-color:#b57bff;box-shadow:0 0 30px #7c3aed66}
+.tlist .ti{display:grid;place-items:center;width:58px;height:58px;border-radius:16px;background:#241746;border:1px solid #6d46c9}
+.tlist .ti .mi{width:38px;height:38px}
+.tlist b{font-size:1.15rem;align-self:center}.tlist b small{display:block;font-size:.8rem;font-weight:400;color:#9d92bd}
+.tlist .faces,.tlist .bar,.tlist .info{grid-column:1/-1}
+.tlist .faces{display:flex;align-items:center}
+.tlist .faces img{width:34px;height:36px;object-fit:cover;object-position:top;margin-right:-6px}
+.tlist .faces i{margin-left:14px;color:#9d92bd;font-style:normal;font-size:.85rem}
+.tlist .bar{height:6px;border-radius:9px;background:#2a1c4d;overflow:hidden}
+.tlist .bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#c084fc)}
+.tlist .info{font-size:.8rem;color:#c4a5ff}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -398,11 +427,12 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
   <nav class="menu"><a href="#tiers" data-i="Sword"><b>Horizon Tiers</b><small>Die PvP-Rangliste</small></a><a href="#stats" data-i="Custom SMP"><b>Horizon Stats</b><small>Alle Seasons</small></a><a href="#players" data-i="Overall"><b>Players</b><small>Wer spielt bei uns?</small></a><a href="#tournaments" data-i="Axe"><b>Tournaments</b><small>Laufende und alte Turniere</small></a></nav>
 </section>
 <section id="stats" class="wrap" hidden>
-  <a class="back" href="#home">← Start</a><h1>Horizon Stats</h1>
+  <a class="back" href="#home">← Start</a><button type="button" id="grinderBtn">Grinder Tier List</button><h1>Horizon Stats</h1>
   <div id="seasons" class="switch"></div>
   <p class="hint" id="statsnote"></p>
   <div id="statspages" class="switch"></div>
   <div class="scroll"><table id="table"></table></div>
+  <ol id="glist" hidden></ol>
 </section>
 <section id="players" class="wrap" hidden>
   <a class="back" href="#home">← Start</a><h1>Players</h1>
@@ -455,7 +485,7 @@ const modes = ["UHC","Crystal","Diamond SMP","Sword","Spear Mace","Mace","Bow","
 // Tabs und ihre Unter-Modes. Im Overall zählt pro Tab nur der beste Rang.
 const groups = {"UHC":["UHC","Sword"],"Crystal":["Crystal"],"Diamond SMP":["Diamond SMP"],"Spear Mace":["Spear Mace","Mace"],"Subkits":["Bow","Creeper","Axe","Pot","Netherite Pot","OG Vanilla","Custom SMP"],"Cart":["LT Cart","HT Cart"]};
 // Pixel-Icons 8x8: Buchstabe = Farbe
-const C = {r:"#ff4d5e",g:"#ffd24a",w:"#eeeaff",c:"#5ee7e0",b:"#8a5a34",p:"#b57bff",n:"#4ccf5a",k:"#14081f",s:"#9a93ad",d:"#2f8f3a",e:"#5a3720"};
+const C = {r:"#ff4d5e",g:"#ffd24a",w:"#eeeaff",c:"#5ee7e0",b:"#8a5a34",p:"#b57bff",n:"#4ccf5a",k:"#14081f",s:"#9a93ad",d:"#2f8f3a",e:"#5a3720",a:"#dfe5f2",m:"#8d94a6",h:"#3d414d",t:"#9fc4ea",x:"#0f4f52",z:"#2aa39d"};
 const ICONS = {
   "Overall":"........|.gggggg.|g.gggg.g|.ggggg..|..gggg..|...gg...|...gg...|..gggg..",
   "UHC":".rr..rr.|rwrrrrrr|rwrrrrrr|rrrrrrrr|.rrrrrr.|..rrrr..|...rr...|........",
@@ -463,11 +493,11 @@ const ICONS = {
   "Crystal":"...pp...|..pwpp..|.pwpppp.|pwpppppp|.pppppp.|..pppp..|...pp...|.ssssss.",
   "Diamond SMP":"........|..cccc..|.cwcccc.|cwcccccc|.cccccc.|..cccc..|...cc...|........",
   "Spear Mace":"......ww|.....www|.....ww.|....b...|...b....|..b.....|.b......|b.......",
-  "Mace":"...ssss.|..swsssk|..ssssss|..ssssss|...bsss.|..bb....|.bb.....|bb......",
+  "Mace":"......hhhh..|.....haammh.|....haammmmh|....hammmmmh|....hmmmmmhh|.....hmmmhh.|....tthhhh..|...tt.......|..tt........|.tt.........|bb..........|eb..........",
   "Subkits":"........|bbbbbbbb|bggggggb|bbbwwbbb|bggwwggb|bggggggb|bbbbbbbb|........",
   "Bow":"bbbb...w|....b.w.|.....b..|....w.b.|...w..b.|..w....b|.w.....b|w......b",
   "Creeper":"nnnnnnnn|nkknnkkn|nkknnkkn|nnnkknnn|nnkkkknn|nnkkkknn|nnknnknn|nnnnnnnn",
-  "Axe":"...sss..|..ssssb.|..sssbs.|...sbss.|...b....|..b.....|.b......|b.......",
+  "Axe":"......xxx...|....xxccx...|...xccccbbx.|...xcccbbzx.|....xxbbzzx.|.....bbxzx..|....bb..x...|...bb.......|..bb........|.bb.........|bb..........|e...........",
   "Cart":"........|........|s......s|ssssssss|.ssssss.|.ssssss.|.kk..kk.|.kk..kk.",
   "HT Cart":"..ssss..|.s.bb.s.|s..bb..s|wwwbbwww|...bb...|...bb...|..bbbb..|...bb...",
   "Netherite Pot":"..bbbb..|...ss...|...ss...|..ssss..|.skkkks.|skkpkkks|skkkkkks|.ssssss.",
@@ -802,7 +832,15 @@ function tournamentPage(){
   const list = el("div","tlist");
   shown.forEach(t=>{
     const x = btn("", ()=>{ tOpen = t.id; tournamentPage(); });
-    x.innerHTML = mi(t.mode); x.append(`${t.mode} Tournament (${t.slots.filter(Boolean).length} Spieler)${tPast?" · Gewinner: "+champOfT(t):""}`);
+    const b = bracket(t), names = t.slots.filter(Boolean), total = 2*names.length-2;
+    const done = [...b.win.flat(), ...b.lose.flat(), b.final].filter(m=>m.a && m.b && m.w).length;
+    const ic = el("span","ti"); ic.innerHTML = mi(t.mode);
+    const title = el("b","",t.mode+" Tournament"); title.append(el("small","",names.length+" Spieler"));
+    const faces = el("span","faces");
+    (b.champ ? [b.champ] : names.slice(0,6)).forEach(n=>faces.append(face(n)));
+    if(b.champ) faces.append(el("i","","Gewinner: "+b.champ)); else if(names.length>6) faces.append(el("i","","+"+(names.length-6)));
+    const bar = el("span","bar"), fill = el("i"); fill.style.width = done/total*100+"%"; bar.append(fill);
+    x.append(ic, title, faces, bar, el("span","info",`${done} von ${total} Matches gespielt`));
     list.append(x);
   });
   view.append(shown.length ? list : el("p","hint", tPast ? "Noch kein Turnier abgeschlossen." : "Gerade läuft kein Turnier."));
@@ -1072,7 +1110,27 @@ document.querySelectorAll(".back").forEach(a=>a.onclick = e=>{ e.preventDefault(
 // Stats aus stats-<season>.json (schreibt das Plugin HorizonStats)
 const seasons = ["Horizon 1","Horizon 2","Horizon 3","Horizon 4","Christmas"];
 const columns = ["Spieler","Blocks mined","Kills","Deaths","Playtime","Villager Resets","Diamonds mined","Ancient Debris","Times traded","Blocks traveled"];
-let season = 3, sortBy = 1, statsSheet = 0;
+let season = 3, sortBy = 1, statsSheet = 0, grinder = false;
+$("grinderBtn").onclick = ()=>{ grinder = !grinder; statsPage(); };
+// Pro Stat gibt es für Platz 1 so viele Punkte wie Spieler, dann je einen weniger. Bei Deaths ist weniger besser.
+function grinderList(rows){
+  const ol = $("glist"); ol.innerHTML = "";
+  const list = rows.map(r=>{
+    const places = columns.map((c,i)=>{
+      if(!i || r[i]===null) return null;
+      return 1 + rows.filter(o=>o[i]!==null && (c==="Deaths" ? o[i]<r[i] : o[i]>r[i])).length;
+    });
+    return {name:r[0], places, pts:places.reduce((s,p)=>s+(p ? rows.length-p+1 : 0),0)};
+  }).sort((a,b)=>b.pts-a.pts);
+  list.forEach(e=>{
+    const place = list.findIndex(o=>o.pts===e.pts)+1, li = el("li",["first","second","third"][place-1]||""), body = el("div"), chips = el("div","gchips");
+    columns.forEach((c,i)=>{ if(e.places[i]) chips.append(el("span",e.places[i]===1?"top":"",c+" #"+e.places[i])); });
+    body.append(el("div","name",e.name), el("div","pts",e.pts+" Punkte"), chips);
+    li.append(el("div","pos",place+"."), skin(e.name), body);
+    li.tabIndex = 0; li.onclick = ()=>openInfo(e.name); li.onkeydown = k=>{ if(k.key==="Enter") openInfo(e.name); };
+    ol.append(li);
+  });
+}
 // Spalten pro Seite (Nummern aus "columns")
 const sheets = [[0,1,2,3,4],[0,5,6,7,8,9]];
 async function statsPage(){
@@ -1083,6 +1141,8 @@ async function statsPage(){
   });
   const wanted = season, table = $("table"), note = $("statsnote"), pages = $("statspages");
   pages.innerHTML = "";
+  $("grinderBtn").textContent = grinder ? "← Zu den Stats" : "Grinder Tier List";
+  pages.hidden = table.parentElement.hidden = grinder; $("glist").hidden = !grinder; $("glist").innerHTML = "";
   sheets.forEach((c,i)=>{
     const b = document.createElement("button"); b.textContent = "Seite "+(i+1);
     b.setAttribute("aria-pressed", i===statsSheet);
@@ -1102,11 +1162,14 @@ async function statsPage(){
   note.textContent = demo ? "Beispielwerte, weil noch keine Daten geladen sind." : rows.length ? "" : "Noch keine Stats für diese Season.";
   table.innerHTML = "";
   if(!rows.length) return;
+  if(grinder) return grinderList(rows);
   const head = table.insertRow();
-  columns.forEach((t,i)=>{ if(!sheets[statsSheet].includes(i)) return; const th = document.createElement("th"); th.textContent = t+(i===sortBy?" ▼":""); if(i) th.onclick = ()=>{ sortBy = i; statsPage(); }; head.append(th); });
+  columns.forEach((t,i)=>{ if(!sheets[statsSheet].includes(i)) return; const th = document.createElement("th"); th.textContent = t+(i===sortBy?" ▼":""); if(i===sortBy) th.className = "on"; if(i) th.onclick = ()=>{ sortBy = i; statsPage(); }; head.append(th); });
   rows.forEach(r=>{
-    const tr = table.insertRow();
-    r.forEach((val,i)=>{ if(!sheets[statsSheet].includes(i)) return; const td = tr.insertCell(); if(i) td.textContent = val===null ? "–" : columns[i]==="Playtime" ? Math.floor(val/3600)+" h "+Math.floor(val%3600/60)+" min" : Number(val).toLocaleString("de-DE"); else td.append(skin(val), val); });
+    const tr = table.insertRow(), place = rows.findIndex(o=>o[sortBy]===r[sortBy])+1;
+    tr.className = "row"+(place<4 ? " p"+place : ""); tr.tabIndex = 0;
+    tr.onclick = ()=>openInfo(r[0]); tr.onkeydown = e=>{ if(e.key==="Enter") openInfo(r[0]); };
+    r.forEach((val,i)=>{ if(!sheets[statsSheet].includes(i)) return; const td = tr.insertCell(); if(i===sortBy) td.className = "on"; if(i) td.textContent = val===null ? "–" : columns[i]==="Playtime" ? Math.floor(val/3600)+" h "+Math.floor(val%3600/60)+" min" : Number(val).toLocaleString("de-DE"); else td.append(el("span","nr",place+"."), skin(val), val); });
   });
 }
 // Platz 1–3 der Active-Tierliste mit ihrem Overall-Rang
