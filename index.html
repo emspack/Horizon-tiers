@@ -359,14 +359,33 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 .tbox{display:grid;gap:10px;min-width:0}
 .tbox h3,.tbox h4{display:flex;align-items:center;gap:8px;margin:6px 0 0}
 .tbox .line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.br{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px}
-.br .col{display:flex;flex-direction:column;justify-content:space-around;gap:12px;min-width:170px}
-.br .col>small{color:#9d92bd}
-.br .match{border:1px solid #33245c;border-radius:12px;overflow:hidden}
-.br .match button{display:block;width:100%;text-align:left;border:0;border-radius:0}
-.br .match button+button{border-top:1px solid #33245c}
-.br .match button:disabled{cursor:default;color:#9d92bd;opacity:1}
-.tbox .br .match button.win{background:#9b5cff;color:#14062b;font-weight:800}
+.br{--line:#6d46c9;min-width:0;display:flex;overflow-x:auto;padding:12px;border:1px solid #2a1c4d;border-radius:18px;background:radial-gradient(circle at 0 0,#2a1158aa,transparent 60%),#0d0819}
+.br.l{--line:#7a4a63}.br.f{--line:#ffd24a;justify-content:center}
+.tbox h4.w{color:#c4a5ff}.tbox h4.l{color:#e59ab8}.tbox h4.f{color:#ffd24a;justify-content:center}
+.br .col{display:flex;flex-direction:column;flex:0 0 auto;width:236px}
+.br .col>small{color:#9d92bd;text-align:center}
+.br .cells{flex:1;display:flex;flex-direction:column}
+.br .cell{flex:1;display:flex;align-items:center;position:relative;padding:8px 16px}
+.br .cell.void{visibility:hidden}
+.br .match{width:100%;border:1px solid #3b2a6b;border-radius:12px;overflow:hidden;background:#140f24;box-shadow:0 4px 16px #0008}
+.br.f .match{border-color:#ffd24a;box-shadow:0 0 28px #ffd24a44}
+.br .col.in .cell::before,.br .col.pass .cell::after{content:"";position:absolute;top:50%;width:16px;border-top:2px solid var(--line)}
+.br .col.in .cell::before{left:0}.br .col.pass .cell::after{right:0}
+.br .col.join .cell::after{content:"";position:absolute;right:0;width:16px;height:50%;border-right:2px solid var(--line)}
+.br .col.join .cell:nth-child(odd)::after{top:50%;border-top:2px solid var(--line)}
+.br .col.join .cell:nth-child(even)::after{bottom:50%;border-bottom:2px solid var(--line)}
+:is(#tournaments,#admin) .br .match .pl{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:4px 10px;border:0;border-radius:0;background:none;color:#f1edff;text-align:left}
+:is(#tournaments,#admin) .br .match .pl+.pl{border-top:1px solid #2a1c4d}
+:is(#tournaments,#admin) .br .match button.pl:disabled{cursor:default;color:#9d92bd;opacity:1}
+:is(#tournaments,#admin) .br .match button.pl:not(:disabled):hover{background:#2a1b52}
+:is(#tournaments,#admin) .br .match .pl.win{background:linear-gradient(90deg,#6d28d9,#9b5cff);font-weight:800}
+:is(#tournaments,#admin) .br .match .pl.lost{opacity:.5}
+.tbox .pl img,.tbox .champ img{width:34px;height:38px;flex:none;object-fit:cover;object-position:top}
+.pl .pn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbox .br .pl select{flex:1;min-width:0;padding:6px}
+.rk{flex:none;display:inline-flex;width:22px;height:22px;margin-left:auto}.rk svg{width:100%;height:100%}
+.tbox .champ{display:flex;align-items:center;gap:14px;justify-self:center;font-size:1.3rem;font-weight:800;color:#ffd24a;border-color:#ffd24a;box-shadow:0 0 30px #ffd24a44;text-align:left}
+.tbox .champ img{width:54px;height:60px}.champ small{display:block;font-size:.8rem;color:#f1edff}
 .twin{display:inline-flex;align-items:center;gap:6px;border:1px solid #ffd24a;color:#ffd24a;border-radius:999px;padding:3px 10px;margin:2px 4px 2px 0;font-size:.85rem}
 .twin .mi{width:16px;height:16px}
 </style>
@@ -718,29 +737,54 @@ function bracket(t){
   return {win, lose, final, champ:final.w};
 }
 const champOfT = t => bracket(t).champ;
-function bracketView(t, admin){
+const pname = n => tierPlayer(n)?.[0] || n;
+const openInfo = n => { const e = about.find(a=>a[0].toLowerCase()===n.toLowerCase()); showAbout(pname(n), e?.[1]||"", e?.[2]); };
+// Oberkörper und Rang im Gamemode des Turniers
+const face = n => { const i = skin(pname(n)); i.alt = ""; return i; };
+const rankMark = (n, mode) => {
+  const p = tierPlayer(n), r = p && !isRetired(p[0], mode) ? p[modes.indexOf(mode)+1] : "";
+  const x = el("span","rk"); if(R[r]){ x.innerHTML = icon(r); x.title = r; } return x;
+};
+// setup(Platz) liefert im Entwurf die Auswahlliste für die erste Runde
+function bracketView(t, admin, setup){
   const box = el("div","tbox"), b = bracket(t);
-  if(b.champ) box.append(titleRow("h3", t.mode, `Gewinner: ${b.champ}`));
-  const side = (m, name) => {
+  if(b.champ){
+    const c = btn("", ()=>openInfo(b.champ), "champ"), text = el("span","",b.champ);
+    text.append(el("small","",t.mode+" Tournament Gewinner"));
+    c.append(face(b.champ), text, rankMark(b.champ, t.mode)); box.append(c);
+  }
+  const side = (m, name, pos) => {
+    if(pos!==undefined){ const row = el("div","pl"); if(name) row.append(face(name)); row.append(setup(pos)); if(name) row.append(rankMark(name, t.mode)); return row; }
     const other = name===m.a ? m.b : m.a;
-    const x = btn(name===null ? "Freilos" : name || "offen", ()=>{
-      if(!admin) return showProfile(tierPlayer(name));
+    const x = btn("", ()=>{
+      if(!admin) return openInfo(name);
       if(t.wins[m.id]===name) delete t.wins[m.id]; else t.wins[m.id] = name;
       renderAdmin();
-    }, name && m.w===name && other!==null ? "win" : "");
-    x.disabled = !name || (admin ? !other : !tierPlayer(name));
+    }, "pl"+(name && m.w===name && other!==null ? " win" : name && m.l===name ? " lost" : ""));
+    if(name) x.append(face(name));
+    x.append(el("span","pn", name===null ? "Freilos" : name || "offen"));
+    if(name) x.append(rankMark(name, t.mode));
+    x.disabled = !name || (admin && !other);
     return x;
   };
-  const tree = (title, rounds) => {
-    const row = el("div","br");
-    rounds.forEach((matches,r)=>{
-      const col = el("div","col"); col.append(el("small","","Runde "+(r+1)));
-      matches.filter(m=>m.a!==null || m.b!==null).forEach(m=>{ const c = el("div","match"); c.append(side(m,m.a), side(m,m.b)); col.append(c); });
-      if(col.children.length>1) row.append(col);
+  const tree = (title, rounds, cls) => {
+    const row = el("div","br "+cls);
+    const used = rounds.filter(ms=>ms.some(m=>m.a!==null || m.b!==null));
+    used.forEach((ms,r)=>{
+      const next = used[r+1];
+      const col = el("div","col"+(next ? next.length<ms.length ? " join" : " pass" : "")+(r?" in":""));
+      const cells = el("div","cells");
+      ms.forEach((m,i)=>{
+        const cell = el("div","cell"+(m.a===null && m.b===null ? " void" : "")), c = el("div","match");
+        const first = setup && cls==="w" && r===0;
+        c.append(side(m,m.a,first?2*i:undefined), side(m,m.b,first?2*i+1:undefined));
+        cell.append(c); cells.append(cell);
+      });
+      col.append(el("small","", cls==="f" ? "Um den Sieg" : "Runde "+(r+1)), cells); row.append(col);
     });
-    if(row.children.length) box.append(el("h4","",title), row);
+    if(used.length) box.append(el("h4",cls,title), row);
   };
-  tree("Winner Bracket", b.win); tree("Loser Bracket", b.lose); tree("Finale", [[b.final]]);
+  tree("Winner Bracket", b.win, "w"); tree("Loser Bracket", b.lose, "l"); tree("Finale", [[b.final]], "f");
   return box;
 }
 function tournamentPage(){
@@ -768,7 +812,7 @@ function tournamentAdmin(){
   box.append(el("h3","","Tournaments"));
   const line = el("div","line"), mode = el("select"), input = el("input"), dl = el("datalist");
   modes.forEach(m=>mode.add(new Option(m, m, false, m===d.mode)));
-  mode.onchange = ()=>{ d.mode = mode.value; };
+  mode.onchange = ()=>{ d.mode = mode.value; renderAdmin(); };
   input.placeholder = "Minecraft-Name"; input.setAttribute("list","tnames"); dl.id = "tnames";
   players.forEach(p=>dl.append(new Option(p[0])));
   const add = ()=>{
@@ -797,20 +841,16 @@ function tournamentAdmin(){
   }), btn("Start ordered tournament", ()=>{ d.slots = fill(d.names); renderAdmin(); }));
   if(n>=2) box.append(actions); else box.append(el("p","hint","Trage mindestens 2 Spieler ein."));
   if(d.slots){
-    for(let k=0;k<size;k+=2){
-      const row = el("div","line"); row.append(el("b","","Match "+(k/2+1)));
-      [k,k+1].forEach(pos=>{
-        const sel = el("select");
-        d.slots.forEach(x=>{ if(x!==null) sel.add(new Option(x,x,false,x===d.slots[pos])); });
-        if(byes) sel.add(new Option("Freilos","",false,d.slots[pos]===null));
-        sel.onchange = ()=>{ // Plätze tauschen
-          const from = d.slots.indexOf(sel.value||null);
-          [d.slots[pos], d.slots[from]] = [d.slots[from], d.slots[pos]]; renderAdmin();
-        };
-        row.append(sel);
-      });
-      box.append(row);
-    }
+    box.append(bracketView({mode:d.mode, slots:d.slots, wins:{}}, true, pos=>{
+      const sel = el("select"); sel.setAttribute("aria-label","Platz "+(pos+1));
+      d.slots.forEach(x=>{ if(x!==null) sel.add(new Option(x,x,false,x===d.slots[pos])); });
+      if(byes) sel.add(new Option("Freilos","",false,d.slots[pos]===null));
+      sel.onchange = ()=>{ // Plätze tauschen
+        const from = d.slots.indexOf(sel.value||null);
+        [d.slots[pos], d.slots[from]] = [d.slots[from], d.slots[pos]]; renderAdmin();
+      };
+      return sel;
+    }));
     box.append(btn("Turnier mit dieser Reihenfolge starten", ()=>start(d.slots)));
   }
   tournaments.forEach((t,i)=>{
