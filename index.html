@@ -397,8 +397,8 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 #table td:first-child{background:#140f24;border-left:4px solid var(--p,#33245c);border-radius:12px 0 0 12px}
 #table td:last-child{border-right:1px solid #2a1c4d;border-radius:0 12px 12px 0}
 #table td.on{color:#ffd24a;font-weight:800}
-#table tr.row{cursor:pointer}
-#table tr.row:hover td,#table tr.row:focus-visible td{background:#261a4a}
+#table tr.srow{cursor:pointer}
+#table tr.srow:hover td,#table tr.srow:focus-visible td{background:#261a4a}
 #table tr.p1{--p:#ffd24a}#table tr.p2{--p:#dbe4f5}#table tr.p3{--p:#e8995a}
 #table .nr{display:inline-block;min-width:1.8em;font-weight:800;color:var(--p,#9d92bd)}
 .gchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
@@ -1219,7 +1219,7 @@ async function statsPage(){
   columns.forEach((t,i)=>{ if(!sheets[statsSheet].includes(i)) return; const th = document.createElement("th"); th.textContent = t+(i===sortBy?" ▼":""); if(i===sortBy) th.className = "on"; if(i) th.onclick = ()=>{ sortBy = i; statsPage(); }; head.append(th); });
   rows.forEach(r=>{
     const tr = table.insertRow(), place = rows.findIndex(o=>o[sortBy]===r[sortBy])+1;
-    tr.className = "row"+(place<4 ? " p"+place : ""); tr.tabIndex = 0;
+    tr.className = "srow"+(place<4 ? " p"+place : ""); tr.tabIndex = 0;
     tr.onclick = ()=>openInfo(r[0]); tr.onkeydown = e=>{ if(e.key==="Enter") openInfo(r[0]); };
     r.forEach((val,i)=>{ if(!sheets[statsSheet].includes(i)) return; const td = tr.insertCell(); if(i===sortBy) td.className = "on"; if(i) td.textContent = val===null ? "–" : columns[i]==="Playtime" ? Math.floor(val/3600)+" h "+Math.floor(val%3600/60)+" min" : Number(val).toLocaleString("de-DE"); else td.append(el("span","nr",place+"."), skin(val), val); });
   });
