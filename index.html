@@ -417,6 +417,22 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 .tlist .bar{height:6px;border-radius:9px;background:#2a1c4d;overflow:hidden}
 .tlist .bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#c084fc)}
 .tlist .info{font-size:.8rem;color:#c4a5ff}
+.abar{display:flex;flex-wrap:wrap;gap:8px}
+.abar input{flex:1 1 260px;width:auto!important}
+#admin .anav button{flex:1;font-weight:800;padding:12px}
+#admin .anav button[aria-pressed=true]{background:#9b5cff;color:#14062b}
+.aitems{display:grid;gap:8px;min-width:0}
+.aitem{border:1px solid #33245c;border-radius:12px;background:#0f0a1d}
+.aitem summary{cursor:pointer;padding:10px 12px;font-weight:800}
+.aitem summary img{width:28px;height:30px;object-fit:cover;object-position:top;vertical-align:middle;margin:0 10px}
+.aitem .row{padding:10px}
+#table{table-layout:fixed;width:100%;min-width:640px}
+#table th,#table td,#table th:first-child{text-align:center;vertical-align:middle;padding:10px 6px;white-space:normal;overflow-wrap:anywhere}
+#table th:first-child,#table td:first-child{width:180px;text-align:left}
+#table th{background:#1d1238;border-block:1px solid #33245c}
+#table th:first-child{background:#1d1238;border-radius:12px 0 0 12px}
+#table th:last-child{border-radius:0 12px 12px 0}
+#table td+td,#table th+th{border-left:1px solid #2a1c4d}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -905,99 +921,19 @@ function winnerBadges(name){
   });
   return box;
 }
+let adminTab = "Tiers";
+const adminQuery = {Tiers:"", Players:""}, adminOpen = new Set();
 function renderAdmin(){
   const box = document.getElementById("admin");
   box.innerHTML = "";
-  box.append(tournamentAdmin());
-  const button = (text, fn, parent=box) => {
+  const bar = el("div","abar"), nav = el("div","abar anav"), top = el("div","abar"), items = el("div","aitems");
+  const button = (text, fn, parent=bar) => {
     const b = document.createElement("button");
-    b.textContent = text; b.onclick = fn; parent.append(b);
+    b.type = "button"; b.textContent = text; b.onclick = fn; parent.append(b);
+    return b;
   };
-  players.forEach((p,i)=>{
-    const row = document.createElement("div");
-    row.className = "row";
-    const title = document.createElement("b");
-    title.textContent = p[0];
-    row.append(title);
-    modes.forEach((mode,j)=>{
-      const label = document.createElement("label"), sel = document.createElement("select");
-      ["",...Object.keys(R)].forEach(r=>sel.add(new Option(r||"–", r, false, r===p[j+1])));
-      sel.onchange = ()=>{
-        // Champion gibt es pro Gamemode nur einmal
-        if(sel.value==="Champion") players.forEach(o=>{ if(o[j+1]==="Champion") o[j+1]="Netherite"; });
-        p[j+1] = sel.value;
-        renderAdmin();
-      };
-      const tier = document.createElement("span");
-      tier.className = "tier";
-      tier.append(sel);
-      button("R", ()=>{
-        const set = retired[p[0]] || [];
-        retired[p[0]] = set.includes(mode) ? set.filter(x=>x!==mode) : [...set, mode];
-        renderAdmin();
-      }, tier);
-      tier.lastChild.title = "Retired";
-      tier.lastChild.setAttribute("aria-pressed", isRetired(p[0], mode));
-      const ps = document.createElement("select");
-      ps.className = "primesel"; ps.title = "Prime-Rank";
-      ps.add(new Option("P", ""));
-      Object.keys(R).forEach(r=>ps.add(new Option("P: "+r, r, false, r===primeOf(p[0], mode))));
-      ps.onchange = ()=>{ prime[p[0]] = {...prime[p[0]], [mode]: ps.value}; };
-      tier.append(ps);
-      label.append(mode, tier);
-      row.append(label);
-    });
-    button("Löschen", ()=>{ delete retired[p[0]]; delete prime[p[0]]; players.splice(i,1); renderAdmin(); }, row);
-    box.append(row);
-  });
-  button("Spieler hinzufügen", ()=>{
-    const name = (prompt("Minecraft-Name:")||"").trim();
-    if(/^\w{1,16}$/.test(name)){ players.push([name, ...modes.map(()=>"")]); renderAdmin(); }
-  });
-  button("Passwort ändern", async ()=>{
-    const neu = prompt("Neues Passwort (mindestens 8 Zeichen):")||"";
-    if(neu.length<8) return alert("Nicht geändert: zu kurz.");
-    HASH = await sha(neu);
-    alert("Geändert. Jetzt noch online speichern.");
-  });
-  const address = document.createElement("input");
-  address.placeholder = "Serveradresse für die Startseite, z. B. play.meinserver.de:25565";
-  address.value = server; address.oninput = ()=>{ server = address.value.trim(); };
-  box.append(address);
-  const head = document.createElement("h3"); head.textContent = "Players-Seite"; box.append(head);
-  about.forEach((entry,i)=>{
-    const row = document.createElement("div"); row.className = "row";
-    const n = document.createElement("input"), t = document.createElement("textarea");
-    n.value = entry[0]; n.placeholder = "Minecraft-Name"; n.onchange = ()=>{ entry[0] = n.value.trim().replace(/\W/g,"").slice(0,16); };
-    t.value = entry[1]; t.placeholder = "Beschreibung"; t.rows = 3; t.oninput = ()=>{ entry[1] = t.value; };
-    row.append(n, t);
-    const has = label => (entry[2]||[]).some(x=>x[0]===label);
-    const toggle = (label, col)=>{ entry[2] = has(label) ? entry[2].filter(x=>x[0]!==label) : [...(entry[2]||[]), [label,col]]; renderAdmin(); };
-    const own = (entry[2]||[]).filter(x=>!TAGS.some(y=>y[0]===x[0]));
-    [...TAGS, ...own].forEach(([label,col])=>{
-      button(label, ()=>toggle(label,col), row);
-      row.lastChild.className = "tagbtn";
-      row.lastChild.style.cssText = "--c:"+(COLORS[col]||COLORS.lila);
-      row.lastChild.setAttribute("aria-pressed", has(label));
-    });
-    button("+ Eigener Tag", ()=>{
-      const label = (prompt("Name des Tags:")||"").trim().slice(0,20);
-      if(!label || has(label)) return;
-      const col = (prompt("Farbe: "+Object.keys(COLORS).join(", "), "lila")||"").trim().toLowerCase();
-      toggle(label, COLORS[col] ? col : "lila");
-    }, row);
-    const move = d => { const j = i+d; if(j<0||j>=about.length) return; [about[i],about[j]] = [about[j],about[i]]; renderAdmin(); };
-    button("▲ Nach oben", ()=>move(-1), row);
-    button("▼ Nach unten", ()=>move(1), row);
-    button("Eintrag löschen", ()=>{ about.splice(i,1); renderAdmin(); }, row);
-    box.append(row);
-  });
-  button("Top 3 als Einträge hinzufügen (zum Verschieben)", ()=>{
-    players.map(p=>p.map((v,i)=> i && isRetired(p[0], modes[i-1]) ? "" : v)).sort((a,b)=>total(b)-total(a)).slice(0,3)
-      .forEach(p=>{ if(!about.some(e=>e[0].toLowerCase()===p[0].toLowerCase())) about.push([p[0],""]); });
-    renderAdmin();
-  });
-  button("Eintrag für Players-Seite hinzufügen", ()=>{ about.push(["",""]); renderAdmin(); });
+  box.append(bar, nav);
+  ["Tiers","Players","Tournaments"].forEach(t=>button(t, ()=>{ adminTab = t; renderAdmin(); }, nav).setAttribute("aria-pressed", t===adminTab));
   button("Online speichern", async ()=>{
     let token = "";
     try { token = localStorage.getItem("ghToken")||""; } catch(e){}
@@ -1034,6 +970,120 @@ function renderAdmin(){
     a.download = "data.json";
     a.click();
   });
+  button("Passwort ändern", async ()=>{
+    const neu = prompt("Neues Passwort (mindestens 8 Zeichen):")||"";
+    if(neu.length<8) return alert("Nicht geändert: zu kurz.");
+    HASH = await sha(neu);
+    alert("Geändert. Jetzt noch online speichern.");
+  });
+  const address = document.createElement("input");
+  address.placeholder = "Serveradresse für die Startseite, z. B. play.meinserver.de:25565";
+  address.value = server; address.oninput = ()=>{ server = address.value.trim(); };
+  bar.append(address);
+  if(adminTab==="Tournaments") return box.append(tournamentAdmin());
+
+  // Suche blendet nur aus, damit das Suchfeld den Fokus behält
+  const search = el("input"), none = el("p","hint","Kein Spieler gefunden.");
+  search.type = "search"; search.placeholder = "Eingetragenen Spieler suchen"; search.value = adminQuery[adminTab];
+  const filter = ()=>{
+    const q = (adminQuery[adminTab] = search.value).trim().toLowerCase();
+    [...items.children].forEach(d=>d.hidden = !d.dataset.name.includes(q));
+    none.hidden = [...items.children].some(d=>!d.hidden);
+  };
+  search.oninput = filter;
+  box.append(top, search, items, none);
+  const item = (key, name) => {
+    const d = el("details","aitem"), head = el("summary"), row = el("div","row");
+    d.dataset.name = name.toLowerCase(); d.open = adminOpen.has(key);
+    d.ontoggle = ()=>{ d.open ? adminOpen.add(key) : adminOpen.delete(key); };
+    if(name) head.append(skin(name));
+    head.append(name || "Neuer Eintrag"); d.append(head, row); items.append(d);
+    return row;
+  };
+  const reveal = (key, name) => { adminOpen.add(key); adminQuery[adminTab] = name; renderAdmin(); };
+
+  if(adminTab==="Tiers"){
+    button("+ Spieler hinzufügen", ()=>{
+      const name = (prompt("Minecraft-Name:")||"").trim();
+      if(!/^\w{1,16}$/.test(name)) return;
+      let p = tierPlayer(name);
+      if(!p) players.push(p = [name, ...modes.map(()=>"")]);
+      reveal(p, p[0]);
+    }, top);
+    players.forEach((p,i)=>{
+      const row = item(p, p[0]);
+      modes.forEach((mode,j)=>{
+        const label = document.createElement("label"), sel = document.createElement("select");
+        ["",...Object.keys(R)].forEach(r=>sel.add(new Option(r||"–", r, false, r===p[j+1])));
+        sel.onchange = ()=>{
+          // Champion gibt es pro Gamemode nur einmal
+          if(sel.value==="Champion") players.forEach(o=>{ if(o[j+1]==="Champion") o[j+1]="Netherite"; });
+          p[j+1] = sel.value;
+          renderAdmin();
+        };
+        const tier = document.createElement("span");
+        tier.className = "tier";
+        tier.append(sel);
+        const ret = button("R", ()=>{
+          const set = retired[p[0]] || [];
+          retired[p[0]] = set.includes(mode) ? set.filter(x=>x!==mode) : [...set, mode];
+          renderAdmin();
+        }, tier);
+        ret.title = "Retired";
+        ret.setAttribute("aria-pressed", isRetired(p[0], mode));
+        const ps = document.createElement("select");
+        ps.className = "primesel"; ps.title = "Prime-Rank";
+        ps.add(new Option("P", ""));
+        Object.keys(R).forEach(r=>ps.add(new Option("P: "+r, r, false, r===primeOf(p[0], mode))));
+        ps.onchange = ()=>{ prime[p[0]] = {...prime[p[0]], [mode]: ps.value}; };
+        tier.append(ps);
+        label.append(mode, tier);
+        row.append(label);
+      });
+      button("Löschen", ()=>{ if(!confirm(p[0]+" wirklich löschen?")) return; delete retired[p[0]]; delete prime[p[0]]; players.splice(i,1); renderAdmin(); }, row);
+    });
+  } else {
+    button("+ Eintrag hinzufügen", ()=>{
+      const name = (prompt("Minecraft-Name:")||"").trim();
+      if(!/^\w{1,16}$/.test(name)) return;
+      let e = about.find(a=>a[0].toLowerCase()===name.toLowerCase());
+      if(!e) about.push(e = [name,""]);
+      reveal(e, e[0]);
+    }, top);
+    button("Top 3 als Einträge hinzufügen", ()=>{
+      players.map(p=>p.map((v,i)=> i && isRetired(p[0], modes[i-1]) ? "" : v)).sort((a,b)=>total(b)-total(a)).slice(0,3)
+        .forEach(p=>{ if(!about.some(e=>e[0].toLowerCase()===p[0].toLowerCase())) about.push([p[0],""]); });
+      renderAdmin();
+    }, top);
+    about.forEach((entry,i)=>{
+      const row = item(entry, entry[0]);
+      const n = document.createElement("input"), t = document.createElement("textarea");
+      n.value = entry[0]; n.placeholder = "Minecraft-Name"; n.onchange = ()=>{ entry[0] = n.value.trim().replace(/\W/g,"").slice(0,16); renderAdmin(); };
+      t.value = entry[1]; t.placeholder = "Beschreibung"; t.rows = 3; t.oninput = ()=>{ entry[1] = t.value; };
+      row.append(n, t);
+      const has = label => (entry[2]||[]).some(x=>x[0]===label);
+      const toggle = (label, col)=>{ entry[2] = has(label) ? entry[2].filter(x=>x[0]!==label) : [...(entry[2]||[]), [label,col]]; renderAdmin(); };
+      const own = (entry[2]||[]).filter(x=>!TAGS.some(y=>y[0]===x[0]));
+      [...TAGS, ...own].forEach(([label,col])=>{
+        const b = button(label, ()=>toggle(label,col), row);
+        b.className = "tagbtn";
+        b.style.cssText = "--c:"+(COLORS[col]||COLORS.lila);
+        b.setAttribute("aria-pressed", has(label));
+      });
+      button("+ Eigener Tag", ()=>{
+        const label = (prompt("Name des Tags:")||"").trim().slice(0,20);
+        if(!label || has(label)) return;
+        const col = (prompt("Farbe: "+Object.keys(COLORS).join(", "), "lila")||"").trim().toLowerCase();
+        toggle(label, COLORS[col] ? col : "lila");
+      }, row);
+      // Verschieben zeigt wieder alle, damit man die neue Stelle sieht
+      const move = d => { const j = i+d; if(j<0||j>=about.length) return; [about[i],about[j]] = [about[j],about[i]]; adminQuery.Players = ""; renderAdmin(); };
+      button("▲ Nach oben", ()=>move(-1), row);
+      button("▼ Nach unten", ()=>move(1), row);
+      button("Eintrag löschen", ()=>{ if(!confirm("Eintrag wirklich löschen?")) return; about.splice(i,1); renderAdmin(); }, row);
+    });
+  }
+  filter();
 }
 let HASH = "ac9689e2272427085e35b9d3e3e8bed88cb3434828b43b86fc0596cad4c6e270";
 const sha = async t => [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
@@ -1110,7 +1160,7 @@ document.querySelectorAll(".back").forEach(a=>a.onclick = e=>{ e.preventDefault(
 // Stats aus stats-<season>.json (schreibt das Plugin HorizonStats)
 const seasons = ["Horizon 1","Horizon 2","Horizon 3","Horizon 4","Christmas"];
 const columns = ["Spieler","Blocks mined","Kills","Deaths","Playtime","Villager Resets","Diamonds mined","Ancient Debris","Times traded","Blocks traveled"];
-let season = 3, sortBy = 1, statsSheet = 0, grinder = false;
+let season = 4, sortBy = 1, statsSheet = 0, grinder = false;
 $("grinderBtn").onclick = ()=>{ grinder = !grinder; statsPage(); };
 // Pro Stat gibt es für Platz 1 so viele Punkte wie Spieler, dann je einen weniger. Bei Deaths ist weniger besser.
 function grinderList(rows){
@@ -1149,7 +1199,9 @@ async function statsPage(){
     b.onclick = ()=>{ statsSheet = i; if(!sheets[i].includes(sortBy)) sortBy = sheets[i][1]; statsPage(); };
     pages.append(b);
   });
-  table.innerHTML = ""; note.textContent = "Lädt …";
+  table.innerHTML = "";
+  if(seasons[wanted]!=="Christmas"){ pages.hidden = table.parentElement.hidden = $("glist").hidden = true; note.textContent = "Not available"; return; }
+  note.textContent = "Lädt …";
   let data = {};
   try {
     const res = await fetch("stats-"+seasons[wanted].toLowerCase().replace(" ","-")+".json", {cache:"no-store"});
