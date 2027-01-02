@@ -349,14 +349,26 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 #table td img{width:22px;height:24px;margin-right:4px}
 #statspages button{font:inherit;background:#140f24;color:#f1edff;border:1px solid #33245c;border-radius:10px;padding:8px 16px;cursor:pointer}
 #statspages button[aria-pressed=true]{background:#9b5cff;color:#14062b;font-weight:600}
-#about article.has-duo{min-height:270px;overflow:hidden}
-#about article>div.duo:not(.win){position:absolute;right:0;bottom:0;top:0;left:auto;width:min(75%,330px);z-index:0;pointer-events:none}
-.duo img{position:absolute;bottom:-4%;height:auto;filter:brightness(1.15) drop-shadow(0 0 10px #ff6fae88)}
-.duo .back-skin{width:88%;right:-10%;bottom:4%}
-.duo .front-skin{width:74%;left:-4%;bottom:-12%}
-#about .has-duo h2,#about .has-duo p{text-shadow:0 1px 3px #000,0 0 6px #000}
-.duo img{image-rendering:pixelated;filter:drop-shadow(3px 3px 0 #14081f99)}
-.duo img.duo-bg{inset:0;bottom:0;width:100%;height:100%;object-fit:cover;filter:none;opacity:.85;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%)}
+#about article:has(>.mine){min-height:220px}
+#about article:has(>.mine) h2,#about article:has(>.mine) p{text-shadow:0 1px 2px #000,0 0 6px #000,0 0 6px #000}
+.stage>.mine{opacity:.95}
+.menu{flex-wrap:wrap;justify-content:center}
+.tlist{display:grid;gap:10px}
+.tlist button,.tbox button,.tbox select,.tbox input{font:inherit;color:#f1edff;background:#140f24;border:1px solid #33245c;border-radius:10px;padding:8px 12px;cursor:pointer}
+.tlist button{display:flex;align-items:center;gap:10px;font-weight:800;text-align:left;padding:14px}
+.tbox{display:grid;gap:10px;min-width:0}
+.tbox h3,.tbox h4{display:flex;align-items:center;gap:8px;margin:6px 0 0}
+.tbox .line{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.br{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px}
+.br .col{display:flex;flex-direction:column;justify-content:space-around;gap:12px;min-width:170px}
+.br .col>small{color:#9d92bd}
+.br .match{border:1px solid #33245c;border-radius:12px;overflow:hidden}
+.br .match button{display:block;width:100%;text-align:left;border:0;border-radius:0}
+.br .match button+button{border-top:1px solid #33245c}
+.br .match button:disabled{cursor:default;color:#9d92bd;opacity:1}
+.tbox .br .match button.win{background:#9b5cff;color:#14062b;font-weight:800}
+.twin{display:inline-flex;align-items:center;gap:6px;border:1px solid #ffd24a;color:#ffd24a;border-radius:999px;padding:3px 10px;margin:2px 4px 2px 0;font-size:.85rem}
+.twin .mi{width:16px;height:16px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -364,7 +376,7 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 <section id="home">
   <canvas id="world" width="200" height="130" aria-hidden="true"></canvas>
   <div class="title"><span id="homelogo"></span><h1>Horizon SMP</h1><div id="online" hidden></div><p>Survival · PvP · Community</p></div>
-  <nav class="menu"><a href="#tiers" data-i="Sword"><b>Horizon Tiers</b><small>Die PvP-Rangliste</small></a><a href="#stats" data-i="Custom SMP"><b>Horizon Stats</b><small>Alle Seasons</small></a><a href="#players" data-i="Overall"><b>Players</b><small>Wer spielt bei uns?</small></a></nav>
+  <nav class="menu"><a href="#tiers" data-i="Sword"><b>Horizon Tiers</b><small>Die PvP-Rangliste</small></a><a href="#stats" data-i="Custom SMP"><b>Horizon Stats</b><small>Alle Seasons</small></a><a href="#players" data-i="Overall"><b>Players</b><small>Wer spielt bei uns?</small></a><a href="#tournaments" data-i="Axe"><b>Tournaments</b><small>Laufende und alte Turniere</small></a></nav>
 </section>
 <section id="stats" class="wrap" hidden>
   <a class="back" href="#home">← Start</a><h1>Horizon Stats</h1>
@@ -377,6 +389,11 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
   <a class="back" href="#home">← Start</a><h1>Players</h1>
   <div id="about"></div>
   <p class="hint"><a href="#tiers">Admin: Einträge im Admin-Menü von Horizon Tiers bearbeiten</a></p>
+</section>
+<section id="tournaments" class="wrap" hidden>
+  <a class="back" href="#home">← Start</a><h1>Tournaments</h1>
+  <div id="tswitch" class="switch"></div>
+  <div id="tview" class="tbox"></div>
 </section>
 <div class="wrap" id="tiers" hidden>
 <a class="back" href="#home">← Start</a>
@@ -503,46 +520,12 @@ const primeText = (name, list) => {
 const isRetired = (name, mode) => (retired[name]||[]).includes(mode);
 // In der Active-Liste zählen retired Tiers nicht
 const view = p => legacy ? p : p.map((v,i)=> i && isRetired(p[0], modes[i-1]) ? "" : v);
-// Skin-Bild als Pixel-Art; klappt das nicht, bleibt das normale Bild
-const pixelCache = {};
-function toPixelArt(img, height){
-  const url = img.src, key = url+"|"+height;
-  if(pixelCache[key]){ img.src = pixelCache[key]; return; }
-  const source = new Image();
-  source.crossOrigin = "anonymous";
-  source.onload = ()=>{
-    try {
-      const h = height, w = Math.max(1, Math.round(source.naturalWidth/source.naturalHeight*h));
-      const cv = document.createElement("canvas"); cv.width = w+2; cv.height = h+2;
-      const c = cv.getContext("2d");
-      c.drawImage(source, 1, 1, w, h);
-      const data = c.getImageData(0,0,w+2,h+2), d = data.data, W = w+2, H = h+2;
-      const mask = []; for(let i=3;i<d.length;i+=4) mask.push(d[i]>=128);
-      const on = (x,y)=> x>=0 && y>=0 && x<W && y<H && mask[y*W+x];
-      for(let y=0;y<H;y++) for(let x=0;x<W;x++){
-        const i = (y*W+x)*4;
-        if(on(x,y)){
-          const light = !on(x-1,y) || !on(x,y-1) ? 35 : !on(x+1,y) || !on(x,y+1) ? -25 : 0;
-          for(let k=0;k<3;k++) d[i+k] = Math.max(0, Math.min(255, Math.round((d[i+k]*1.15+light)/24)*24));
-          d[i+3] = 255;
-        } else if(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)){ d[i]=20; d[i+1]=8; d[i+2]=31; d[i+3]=255; }
-        else d[i+3] = 0;
-      }
-      c.putImageData(data,0,0);
-      pixelCache[key] = cv.toDataURL();
-      img.style.imageRendering = "pixelated";
-      img.src = pixelCache[key];
-    } catch(e){}
-  };
-  source.src = url;
-}
 function skin(name, cls){
   const img = document.createElement("img"), n = encodeURIComponent(name);
   // Liste: nur Oberkörper. Fenster: ganzer Körper.
   const urls = cls ? [`https://mc-heads.net/body/${n}/300`, `https://minotar.net/armor/body/${n}/200.png`]
     : [`https://mc-heads.net/body/${n}/right`, `https://minotar.net/armor/bust/${n}/120.png`];
-  img.alt = "Skin"; img.className = cls||""; img.onerror = ()=>{ if(urls.length) img.src = urls.shift(); };
-  img.onload = ()=>{ if(!img.src.startsWith("data:")) toPixelArt(img, cls ? 130 : 80); }; img.src = urls.shift();
+  img.alt = "Skin"; img.className = cls||""; img.onerror = ()=>{ if(urls.length) img.src = urls.shift(); }; img.src = urls.shift();
   return img;
 }
 let viewer = null;
@@ -555,9 +538,6 @@ function skin3d(name){
   try {
     viewer = new skinview3d.SkinViewer({canvas, width:220, height:300});
     viewer.controls.enableZoom = false;
-    // Auch der 3D-Skin in groben Pixeln
-    viewer.pixelRatio = 0.5;
-    canvas.style.imageRendering = "pixelated";
     // Leerlauf: atmen, Kopf und Arme leicht bewegen
     if(skinview3d.FunctionAnimation && !matchMedia("(prefers-reduced-motion: reduce)").matches)
       viewer.animation = new skinview3d.FunctionAnimation((player, t)=>{
@@ -690,7 +670,7 @@ function render(){
   });
   document.getElementById("empty").hidden = list.children.length>0;
 }
-const build = () => '{"hash":"'+HASH+'","server":'+JSON.stringify(server)+',"about":'+JSON.stringify(about)+',"prime":'+JSON.stringify(prime)+',"retired":'+JSON.stringify(retired)+',"players":[\n' + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n]}\n";
+const build = () => '{"hash":"'+HASH+'","server":'+JSON.stringify(server)+',"about":'+JSON.stringify(about)+',"tournaments":'+JSON.stringify(tournaments)+',"prime":'+JSON.stringify(prime)+',"retired":'+JSON.stringify(retired)+',"players":[\n' + players.map(p=>"  "+JSON.stringify(p)).join(",\n") + "\n]}\n";
 let missing = false; // data.json nicht erreichbar -> Beispiele zeigen
 let loaded = null; // Stand von data.json beim Öffnen der Seite
 async function load(){
@@ -699,12 +679,158 @@ async function load(){
     if(!res.ok) throw res.status;
     const text = await res.text(), data = JSON.parse(text);
     players.splice(0, players.length, ...data.players);
-    HASH = data.hash; retired = data.retired||{}; prime = data.prime||{}; about = data.about||[]; server = data.server||""; loaded = text; render(); if(typeof route==="function") route();
+    HASH = data.hash; retired = data.retired||{}; prime = data.prime||{}; about = data.about||[]; tournaments = data.tournaments||[]; server = data.server||""; loaded = text; render(); if(typeof route==="function") route();
   } catch(e){ missing = true; if(typeof route==="function") route(); }
+}
+// ---------- Tournaments (Double Elimination) ----------
+let tournaments = []; // {id, mode, slots:[Name|null], wins:{Match:Name}}
+let draft = {mode:"Sword", names:[], slots:null};
+let tPast = false, tOpen = null;
+const el = (tag, cls="", text="") => { const e = document.createElement(tag); e.className = cls; e.textContent = text; return e; };
+const btn = (text, fn, cls="") => { const b = el("button", cls, text); b.type = "button"; b.onclick = fn; return b; };
+const tierPlayer = n => players.find(p=>p[0].toLowerCase()===n.toLowerCase());
+const titleRow = (tag, mode, text) => { const e = el(tag); e.innerHTML = mi(mode); e.append(text); return e; };
+// Berechnet den Baum. null = Freilos, undefined = steht noch nicht fest
+function bracket(t){
+  const out = t2 => ({w:t2.w, l:t2.l});
+  const play = (id,a,b) => {
+    const m = {id,a,b};
+    if(a===null) Object.assign(m,{w:b,l:null});
+    else if(b===null) Object.assign(m,{w:a,l:null});
+    else if(a && b && (t.wins[id]===a || t.wins[id]===b)) Object.assign(m,{w:t.wins[id], l:t.wins[id]===a?b:a});
+    return m;
+  };
+  const round = (key, list) => Array.from({length:list.length/2}, (_,i)=>play(key+"-"+i, list[2*i], list[2*i+1]));
+  const win = [round("W0", t.slots)];
+  while(win.at(-1).length>1) win.push(round("W"+win.length, win.at(-1).map(m=>out(m).w)));
+  const lose = [];
+  let alive = win[0].map(m=>m.l);
+  if(win.length>1){
+    lose.push(round("L0", alive)); alive = lose[0].map(m=>m.w);
+    for(let r=1; r<win.length; r++){
+      // Verlierer der Runde (umgedreht, damit es seltener Rückspiele gibt) gegen die Loser-Gewinner
+      const drop = win[r].map(m=>m.l).reverse();
+      lose.push(round("L"+lose.length, alive.flatMap((x,i)=>[x,drop[i]]))); alive = lose.at(-1).map(m=>m.w);
+      if(r<win.length-1){ lose.push(round("L"+lose.length, alive)); alive = lose.at(-1).map(m=>m.w); }
+    }
+  }
+  const final = play("F", win.at(-1)[0].w, alive[0]);
+  return {win, lose, final, champ:final.w};
+}
+const champOfT = t => bracket(t).champ;
+function bracketView(t, admin){
+  const box = el("div","tbox"), b = bracket(t);
+  if(b.champ) box.append(titleRow("h3", t.mode, `Gewinner: ${b.champ}`));
+  const side = (m, name) => {
+    const other = name===m.a ? m.b : m.a;
+    const x = btn(name===null ? "Freilos" : name || "offen", ()=>{
+      if(!admin) return showProfile(tierPlayer(name));
+      if(t.wins[m.id]===name) delete t.wins[m.id]; else t.wins[m.id] = name;
+      renderAdmin();
+    }, name && m.w===name && other!==null ? "win" : "");
+    x.disabled = !name || (admin ? !other : !tierPlayer(name));
+    return x;
+  };
+  const tree = (title, rounds) => {
+    const row = el("div","br");
+    rounds.forEach((matches,r)=>{
+      const col = el("div","col"); col.append(el("small","","Runde "+(r+1)));
+      matches.filter(m=>m.a!==null || m.b!==null).forEach(m=>{ const c = el("div","match"); c.append(side(m,m.a), side(m,m.b)); col.append(c); });
+      if(col.children.length>1) row.append(col);
+    });
+    if(row.children.length) box.append(el("h4","",title), row);
+  };
+  tree("Winner Bracket", b.win); tree("Loser Bracket", b.lose); tree("Finale", [[b.final]]);
+  return box;
+}
+function tournamentPage(){
+  const sw = $("tswitch"), view = $("tview"); sw.innerHTML = view.innerHTML = "";
+  ["Running tournaments","Past tournaments"].forEach((text,i)=>{
+    const x = btn(text, ()=>{ tPast = !!i; tOpen = null; tournamentPage(); });
+    x.setAttribute("aria-pressed", tPast===!!i); sw.append(x);
+  });
+  const shown = tournaments.filter(t=>!!champOfT(t)===tPast).reverse();
+  const open = shown.find(t=>t.id===tOpen);
+  if(open){
+    view.append(btn("← Alle Turniere", ()=>{ tOpen = null; tournamentPage(); }), titleRow("h3", open.mode, open.mode+" Tournament"), bracketView(open,false));
+    return;
+  }
+  const list = el("div","tlist");
+  shown.forEach(t=>{
+    const x = btn("", ()=>{ tOpen = t.id; tournamentPage(); });
+    x.innerHTML = mi(t.mode); x.append(`${t.mode} Tournament (${t.slots.filter(Boolean).length} Spieler)${tPast?" · Gewinner: "+champOfT(t):""}`);
+    list.append(x);
+  });
+  view.append(shown.length ? list : el("p","hint", tPast ? "Noch kein Turnier abgeschlossen." : "Gerade läuft kein Turnier."));
+}
+function tournamentAdmin(){
+  const box = el("div","tbox"), d = draft;
+  box.append(el("h3","","Tournaments"));
+  const line = el("div","line"), mode = el("select"), input = el("input"), dl = el("datalist");
+  modes.forEach(m=>mode.add(new Option(m, m, false, m===d.mode)));
+  mode.onchange = ()=>{ d.mode = mode.value; };
+  input.placeholder = "Minecraft-Name"; input.setAttribute("list","tnames"); dl.id = "tnames";
+  players.forEach(p=>dl.append(new Option(p[0])));
+  const add = ()=>{
+    const n = input.value.trim();
+    if(!/^\w{1,16}$/.test(n) || d.names.some(x=>x.toLowerCase()===n.toLowerCase())) return;
+    d.names.push(tierPlayer(n)?.[0] || n); d.slots = null; renderAdmin();
+    document.querySelector('#admin [list="tnames"]').focus();
+  };
+  input.onkeydown = e=>{ if(e.key==="Enter") add(); };
+  line.append(mode, input, dl, btn("Spieler eintragen", add));
+  const chips = el("div","line");
+  d.names.forEach((n,i)=>chips.append(btn(n+" ✕", ()=>{ d.names.splice(i,1); d.slots = null; renderAdmin(); })));
+  box.append(line, chips);
+  const n = d.names.length, size = 2**Math.ceil(Math.log2(Math.max(n,2))), byes = size-n;
+  const fill = list => { let i = 0; return Array.from({length:size}, (_,k)=> k%2 && (k-1)/2<byes ? null : list[i++]); };
+  const start = slots => {
+    if(slots.some((x,k)=>k%2===0 && x===null && slots[k+1]===null)) return alert("Zwei Freilose dürfen nicht gegeneinander stehen.");
+    tournaments.push({id:Date.now(), mode:d.mode, slots, wins:{}});
+    draft = {mode:d.mode, names:[], slots:null}; renderAdmin();
+  };
+  const actions = el("div","line");
+  actions.append(btn("Start tournament", ()=>{
+    const mix = [...d.names];
+    for(let i=mix.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [mix[i],mix[j]] = [mix[j],mix[i]]; }
+    start(fill(mix));
+  }), btn("Start ordered tournament", ()=>{ d.slots = fill(d.names); renderAdmin(); }));
+  if(n>=2) box.append(actions); else box.append(el("p","hint","Trage mindestens 2 Spieler ein."));
+  if(d.slots){
+    for(let k=0;k<size;k+=2){
+      const row = el("div","line"); row.append(el("b","","Match "+(k/2+1)));
+      [k,k+1].forEach(pos=>{
+        const sel = el("select");
+        d.slots.forEach(x=>{ if(x!==null) sel.add(new Option(x,x,false,x===d.slots[pos])); });
+        if(byes) sel.add(new Option("Freilos","",false,d.slots[pos]===null));
+        sel.onchange = ()=>{ // Plätze tauschen
+          const from = d.slots.indexOf(sel.value||null);
+          [d.slots[pos], d.slots[from]] = [d.slots[from], d.slots[pos]]; renderAdmin();
+        };
+        row.append(sel);
+      });
+      box.append(row);
+    }
+    box.append(btn("Turnier mit dieser Reihenfolge starten", ()=>start(d.slots)));
+  }
+  tournaments.forEach((t,i)=>{
+    box.append(titleRow("h3", t.mode, `${t.mode} Tournament: tippe auf den Gewinner`), bracketView(t,true),
+      btn("Turnier löschen", ()=>{ if(confirm("Turnier wirklich löschen?")){ tournaments.splice(i,1); renderAdmin(); } }));
+  });
+  return box;
+}
+function winnerBadges(name){
+  const box = el("div");
+  tournaments.forEach(t=>{
+    if((champOfT(t)||"").toLowerCase()!==name.toLowerCase()) return;
+    const tag = el("span","twin"); tag.innerHTML = mi(t.mode); tag.append(t.mode+" Tournament Gewinner"); box.append(tag);
+  });
+  return box;
 }
 function renderAdmin(){
   const box = document.getElementById("admin");
   box.innerHTML = "";
+  box.append(tournamentAdmin());
   const button = (text, fn, parent=box) => {
     const b = document.createElement("button");
     b.textContent = text; b.onclick = fn; parent.append(b);
@@ -1225,81 +1351,78 @@ function wisps(){
   }
   return layer;
 }
-// Duo-Pose im Hintergrund: zwei Skins werden einmal in 3D posiert und als Bild gespeichert
-const poseCache = {};
-// Macht aus dem 3D-Bild Pixel-Art: verkleinern, Farbstufen, Randlicht und dunkler Umriss
-function pixelate(source){
-  const w = 120, h = 140, cv = document.createElement("canvas");
-  cv.width = w; cv.height = h;
-  const c = cv.getContext("2d");
-  c.drawImage(source, 0, 0, w, h);
-  const data = c.getImageData(0,0,w,h), d = data.data;
-  const solid = (x,y)=> x>=0 && y>=0 && x<w && y<h && d[(y*w+x)*4+3]>=128;
-  const mask = []; for(let y=0;y<h;y++) for(let x=0;x<w;x++) mask.push(solid(x,y));
-  const on = (x,y)=> x>=0 && y>=0 && x<w && y<h && mask[y*w+x];
-  for(let y=0;y<h;y++) for(let x=0;x<w;x++){
-    const i = (y*w+x)*4;
-    if(on(x,y)){
-      // Randlicht: links oben warm, rechts unten kühl im Schatten
-      const light = !on(x-1,y) || !on(x,y-1) ? [50,25,20] : !on(x+2,y) || !on(x,y+2) ? [-25,-30,5] : [0,0,0];
-      for(let k=0;k<3;k++) d[i+k] = Math.max(0, Math.min(255, Math.round((d[i+k]*1.12+light[k])/24)*24));
-      d[i+3] = 255;
-    } else if(on(x-1,y)||on(x+1,y)||on(x,y-1)||on(x,y+1)){
-      d[i]=20; d[i+1]=8; d[i+2]=31; d[i+3]=255;
-    } else d[i+3] = 0;
+// Untergrund-Szene: Der Spieler gräbt sich bis zum Diamanterz hinunter
+function mineArt(name){
+  const cv = document.createElement("canvas");
+  cv.className = "blackhole hole mine"; cv.width = 96; cv.height = 64; cv.setAttribute("aria-hidden","true");
+  const c = cv.getContext("2d"), still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const rect = (x,y,w,h,col)=>{ c.fillStyle = col; c.fillRect(x,y,w,h); };
+  const skinImg = window.Image ? new Image() : null;
+  if(skinImg) skinImg.src = "https://mc-heads.net/skin/"+encodeURIComponent(name);
+  const noise = (a,b)=>Math.floor(Math.abs(Math.sin(a*12.99+b*78.23))*43758.5);
+  const TEX = {grass:["#8a5a34","#75492a","#9b6a40"], dirt:["#8a5a34","#75492a","#9b6a40"], stone:["#8b8b8b","#7a7a7a","#979797"], deep:["#55555c","#49494f","#606068"], bed:["#333333","#1e1e1e","#555555"]};
+  // Ein 8x8-Block aus 2x2-Texturpixeln
+  const block = (bx,y,kind,col)=>{
+    for(let i=0;i<4;i++) for(let j=0;j<4;j++) rect(bx+i*2, y+j*2, 2,2, TEX[kind][noise(col*4+i, y+j*2)%3]);
+    if(kind==="grass"){ rect(bx,y,8,2,"#5fa83c"); rect(bx+2,y+2,2,1,"#5fa83c"); rect(bx+6,y+2,2,1,"#4c8a30"); }
+  };
+  const ore = (bx,y,colr)=>[[1,1],[5,2],[2,5],[5,5],[3,3]].forEach(([a,b])=>rect(bx+a,y+b,2,1,colr));
+  const PER = 11, CYCLE = PER*5+16;
+  let tick = 0, last = 0, seen = false;
+  function draw(){
+    const W = cv.clientHeight ? Math.max(96, Math.round(64*cv.clientWidth/cv.clientHeight)) : 96;
+    if(cv.width !== W) cv.width = W;
+    c.imageSmoothingEnabled = false;
+    const t = tick % CYCLE, step = Math.min(4, Math.floor(t/PER)), done = t>=PER*5;
+    const phase = done ? PER : t%PER, sx = Math.floor((W-30)/8)*8; // Schacht
+    // Himmel und Sonne
+    rect(0,0,W,16,"#7ab6ff"); rect(sx-30,3,7,7,"#fff3a0");
+    // Erdschichten, Zeile 2 bis 7
+    for(let col=0; col*8<W; col++) for(let row=2;row<8;row++){
+      const x = col*8, y = row*8, kind = row===2?"grass":row===3?"dirt":row<6?"stone":row===6?"deep":"bed";
+      if(x===sx && (row < 2+step || (done && row===6))){ rect(x,y,8,8,"#1b1410"); continue; }
+      block(x,y,kind,col);
+      if(x===sx && row===6) ore(x,y,"#4ef2e6");
+      else if(x!==sx && kind==="stone" && noise(col,row)%9===0) ore(x,y,["#1f1f1f","#d8af93","#e8c84a"][noise(row,col)%3]);
+      else if(x!==sx && row===6 && noise(col,row)%11===0) ore(x,y,"#4ef2e6");
+    }
+    // Fackel im Schacht
+    if(step>=2){ rect(sx+1,30,1,4,"#8a5a34"); rect(sx+1,28,2,2,tick%4<2?"#ffd24a":"#ff8a1f"); rect(sx-1,26,6,7,"#ffb34722"); }
+    // Risse im Block, der gerade abgebaut wird
+    const by = (2+step)*8;
+    if(!done && phase<8) for(let i=0;i<phase*2;i++) rect(sx+noise(i,step)%8, by+noise(step,i)%8, 1+i%2, 1, "#000000bb");
+    // Spieler: fällt nach jedem abgebauten Block 8 Pixel tiefer
+    let feet = 16 + step*8;
+    if(!done && phase>=8) feet += Math.min(8,(phase-7)*3);
+    if(done) feet = 56;
+    const px = sx+1, py = feet-14;
+    if(skinImg && skinImg.complete && skinImg.naturalWidth){
+      const part = (a,b,w,h,x,y,dw,dh)=>c.drawImage(skinImg,a,b,w,h,x,y,dw,dh);
+      part(8,8,8,8,px,py,6,6); part(20,20,8,12,px,py+6,6,5); part(4,20,4,12,px,py+11,3,3); part(4,20,4,12,px+3,py+11,3,3);
+    } else { rect(px,py,6,6,"#d8a07a"); rect(px,py,6,2,"#4a2c17"); rect(px,py+6,6,5,"#2aa9b5"); rect(px,py+11,6,3,"#3b3fa0"); }
+    // Spitzhacke schwingt
+    if(!done){
+      const down = phase%3===2, hx = px+6, hy = py+(down?10:5);
+      rect(hx,hy,1,1,"#8a5a34"); rect(hx+1,hy+(down?1:-1),1,1,"#8a5a34"); rect(hx+2,hy+(down?2:-2),1,1,"#8a5a34");
+      rect(hx+1,hy+(down?3:-4),4,1,"#4ef2e6"); rect(hx+4,hy+(down?1:-3),1,2,"#4ef2e6");
+      if(down && phase<8) for(let i=0;i<4;i++) rect(sx+noise(i,tick)%9, by-1-noise(tick,i)%3, 1,1,"#cfc6b8");
+    } else {
+      // Diamant eingesammelt: steigt auf und funkelt
+      const up = t-PER*5, gx = sx-9, gy = 46-Math.min(up,12);
+      rect(gx+2,gy,3,1,"#d7fffb"); rect(gx+1,gy+1,5,2,"#4ef2e6"); rect(gx+2,gy+3,3,1,"#2bbfb6"); rect(gx+3,gy+4,1,1,"#1f8f88");
+      for(let i=0;i<6;i++) rect(gx+3+Math.round(Math.cos(i+up*0.5)*7), gy+2+Math.round(Math.sin(i+up*0.5)*6), 1,1,"#ffffff");
+    }
+    // Tiefe wird dunkler
+    rect(0,40,W,24,"#00000033");
   }
-  c.putImageData(data,0,0);
-  return cv.toDataURL();
-}
-// Gerasterter Strahlen-Hintergrund in Pink und Lila
-function duoBackdrop(){
-  const cv = document.createElement("canvas"); cv.width = 110; cv.height = 90;
-  const c = cv.getContext("2d");
-  for(let y=0;y<90;y++) for(let x=0;x<110;x++){
-    const dx = x-66, dy = y-45, dist = Math.hypot(dx,dy), ray = Math.floor((Math.atan2(dy,dx)+Math.PI)*7)%2;
-    const fade = 1 - dist/62 + (ray?0.14:0) + ((x%2)*2+(y%2)*3)%4*0.05;
-    if(fade<0.25) continue;
-    c.fillStyle = fade>0.95 ? "#ffd6ec" : fade>0.75 ? "#f27bbd" : fade>0.5 ? "#a3369f" : "#4b1d6e";
-    c.fillRect(x,y,1,1);
+  function frame(now){
+    if(seen && !cv.isConnected) return;
+    seen = seen || cv.isConnected;
+    if(now-last > 140){ last = now; tick++; draw(); }
+    if(!still) requestAnimationFrame(frame); else { tick = PER*5+12; draw(); }
   }
-  for(let i=0;i<26;i++){ const x = (i*43+7)%108, y = (i*29+5)%86; c.fillStyle = "#fff3ff"; c.fillRect(x,y,1,1); if(i%4===0){ c.fillRect(x-1,y,3,1); c.fillRect(x,y-1,1,3); } }
-  const img = document.createElement("img"); img.className = "duo-bg"; img.alt = "";
-  img.src = cv.toDataURL();
-  return img;
-}
-function posed(name, cls, turn, pose){
-  const img = document.createElement("img");
-  img.className = cls; img.alt = "";
-  const fallback = ()=>{ img.onerror = null; img.src = `https://mc-heads.net/body/${name}/right`; };
-  if(poseCache[cls]){ img.src = poseCache[cls]; return img; }
-  if(!window.skinview3d){ fallback(); return img; }
-  try {
-    const canvas = document.createElement("canvas");
-    const v = new skinview3d.SkinViewer({canvas, width:360, height:420, renderPaused:true, preserveDrawingBuffer:true});
-    v.zoom = 0.75;
-    v.playerObject.rotation.y = turn;
-    pose(v.playerObject.skin);
-    v.loadSkin("https://mc-heads.net/skin/"+name).then(()=>{ v.render(); poseCache[cls] = pixelate(canvas); img.src = poseCache[cls]; v.dispose(); }).catch(fallback);
-  } catch(e){ fallback(); }
-  return img;
-}
-function duoPose(){
-  const box = document.createElement("div");
-  box.className = "duo"; box.setAttribute("aria-hidden","true");
-  box.append(duoBackdrop());
-  // hinten: ein Arm weit nach oben zur Seite, der andere vor der Brust
-  box.append(posed("Average_r_", "back-skin", -0.15, k=>{
-    k.leftArm.rotation.z = 2.15; k.leftArm.rotation.x = -0.25;
-    k.rightArm.rotation.x = -1.35; k.rightArm.rotation.z = 0.75;
-    k.head.rotation.z = -0.12; k.head.rotation.y = 0.1;
-  }));
-  // vorne: beide Hände schräg vor dem Körper, Blick nach vorn
-  box.append(posed("lukini9974", "front-skin", 0.45, k=>{
-    k.rightArm.rotation.x = -1.45; k.rightArm.rotation.z = 0.8;
-    k.leftArm.rotation.x = -1.15; k.leftArm.rotation.z = 0.15;
-    k.head.rotation.y = -0.35; k.head.rotation.x = 0.08;
-  }));
-  return box;
+  requestAnimationFrame(frame);
+  return cv;
 }
 // Alle Animationen, die zu einem Spieler gehören
 function artsFor(name, hole){
@@ -1313,6 +1436,7 @@ function artsFor(name, hole){
   // Mehrere (oder schwarzes Loch dahinter): kleiner und auf die Ecken verteilt
   if(arts.length>1 || hole) arts.forEach((cv,i)=>cv.className += " mini m"+i);
   if(n==="creakingman") arts.push(wisps());
+  if(n==="mondfox13") arts.push(mineArt(name));
   return arts;
 }
 // Fenster zu einer Player-Karte: Beschreibung, großer Skin, Wechsel zu den Tiers
@@ -1323,7 +1447,7 @@ function showAbout(name, text, tags, place){
   box.querySelector(".x").onclick = ()=>box.close();
   (tags||[]).forEach(([label,col])=>{ const tag = document.createElement("span"); tag.className = "tag"; tag.style.cssText = "--c:"+(COLORS[col]||COLORS.lila); tag.textContent = label; box.querySelector(".tags").append(tag); });
   const stage = box.querySelector(".stage");
-  stage.before(champBadges(name));
+  stage.before(champBadges(name), winnerBadges(name));
   if((tags||[]).some(x=>["kaiser","könig"].includes(x[0].toLowerCase()))) stage.append(blackHole());
   if(isGod(tags)) stage.append(jupiterArt());
   stage.append(...artsFor(name, !!stage.firstChild));
@@ -1358,7 +1482,8 @@ function playersPage(){
   const champs = ["Crystal","LT Cart","HT Cart","Creeper","Netherite Pot"].map(champOf).filter(Boolean);
   players.forEach(q=>{ if(champs.includes(q[0].toLowerCase()) && !entries.some(e=>same(e[0],q[0]))) entries.push([q[0],""]); });
   if(!entries.some(e=>same(e[0],"CreakingMan"))) entries.push(["CreakingMan","Beispiel: Hüter des blassen Gartens."]);
-  if(!entries.some(e=>same(e[0],"lukini9974"))) entries.push(["lukini9974",""]);
+  if(!entries.some(e=>same(e[0],"mondfox13"))) entries.push(["mondfox13",""]);
+  tournaments.map(champOfT).filter(Boolean).forEach(w=>{ if(!entries.some(e=>same(e[0],w))) entries.push([w,""]); });
   if(!entries.length) box.textContent = "Noch keine Einträge.";
   entries.forEach(([name,text,tags])=>{
     const card = document.createElement("article"), body = document.createElement("div"), h = document.createElement("h2"), line = document.createElement("div"), p = document.createElement("p");
@@ -1384,7 +1509,7 @@ function playersPage(){
           <path stroke-width="2" d="M8 46C22 22 46 40 66 24S98 6 116 10c-8 2-12 10-6 13 5 2 8-4 4-6"/>
           <circle cx="90" cy="14" r="2.5" fill="currentColor"/></svg>`).join(""));
     }
-    body.append(h,line,champBadges(name),p); card.append(skin(name,"big"), body);
+    body.append(h,line,champBadges(name),winnerBadges(name),p); card.append(skin(name,"big"), body);
     const hole = king || main==="Kaiser";
     if(hole) card.append(blackHole());
     if(isGod(tags)){
@@ -1392,8 +1517,7 @@ function playersPage(){
       if(hole) jupiter.className += " mini m2";
       card.append(jupiter);
     }
-    card.append(...artsFor(name, hole || isGod(tags)));
-    if(same(name,"lukini9974")){ card.classList.add("has-duo"); card.append(duoPose()); }
+    card.append(...artsFor(name, hole || isGod(tags) || same(name,"mondfox13")));
     card.tabIndex = 0;
     card.onclick = ()=>showAbout(name, text, tags);
     card.onkeydown = e=>{ if(e.key==="Enter") showAbout(name, text, tags); };
@@ -1413,10 +1537,11 @@ async function serverStatus(){
 }
 setInterval(()=>{ if(!$("home").hidden && !document.hidden) serverStatus(); }, 60000);
 function route(){
-  const page = ["tiers","stats","players"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
-  ["home","tiers","stats","players"].forEach(id=>$(id).hidden = id!==page);
+  const page = ["tiers","stats","players","tournaments"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "home";
+  ["home","tiers","stats","players","tournaments"].forEach(id=>$(id).hidden = id!==page);
   if(page==="stats") statsPage();
   if(page==="players") playersPage();
+  if(page==="tournaments") tournamentPage();
   if(page==="home") serverStatus();
 }
 addEventListener("hashchange", ()=>{ route(); scrollTo(0,0); });
