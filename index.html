@@ -433,6 +433,12 @@ td,.pts,.pos{font-variant-numeric:tabular-nums}
 #table th:first-child{background:#1d1238;border-radius:12px 0 0 12px}
 #table th:last-child{border-radius:0 12px 12px 0}
 #table td+td,#table th+th{border-left:1px solid #2a1c4d}
+.tsun{position:relative;flex:none;z-index:1}
+.tsun canvas{display:block}
+.tsun .hm,.tsun .anger{position:absolute;opacity:0;transition:opacity .15s,transform .15s;transform:scale(.5);pointer-events:none}
+.tsun .hm{top:4px;left:0;color:#ff7ac8;font-size:1.1rem;text-shadow:0 2px 6px #000}
+.tsun .anger{top:18%;right:8%;width:26px;height:26px;fill:none;stroke:#ff4d5e;stroke-width:3.5;stroke-linecap:round}
+.tsun.go .hm,.tsun.go .anger{opacity:1;transform:scale(1)}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/skinview3d@3.0.1/bundles/skinview3d.bundle.js"></script>
 </head>
@@ -573,7 +579,7 @@ let retired = {}; // {Name: [Modes, die retired sind]}
 let legacy = false;
 let server = ""; // Minecraft-Serveradresse für die Spieleranzeige
 let about = []; // Players-Seite: [Name, Text, Tags]
-const COLORS = {rot:"#ff4d5e",lila:"#b57bff",gold:"#ffd24a",blau:"#5ea0ff","grün":"#4ccf5a"};
+const COLORS = {rot:"#ff4d5e",lila:"#b57bff",gold:"#ffd24a",blau:"#5ea0ff","grün":"#4ccf5a",orange:"#ff9f43",gelb:"#fff05a",pink:"#ff7ac8",magenta:"#f04cf0","türkis":"#2ee6c5",hellblau:"#8fdcff","hellgrün":"#b6f36a",dunkelrot:"#d9485f",braun:"#c08a55","weiß":"#ffffff",grau:"#a9a6b8",silber:"#dbe4f5"};
 const TAGS = [["Admin","rot"],["Owner","rot"],["Hacker","lila"],["Kaiser","gold"],["God","gold"]];
 let prime = {}; // {Name: {Mode: höchster Rang, den die Person je hatte}}
 const primeOf = (name, mode) => (prime[name]||{})[mode] || "";
@@ -624,6 +630,36 @@ function skin3d(name){
     viewer.loadSkin("https://mc-heads.net/skin/"+encodeURIComponent(name)).catch(()=>canvas.replaceWith(skin(name, "big")));
   } catch(e){ return skin(name, "big"); }
   return canvas;
+}
+// Tsundere-Emote: schmollen, dann beleidigt den Kopf wegdrehen ("Hmpf!")
+const isTsun = tags => (tags||[]).some(x=>x[0].toLowerCase()==="tsundere");
+let tsunViewers = [];
+function tsunArt(name, width, height){
+  tsunViewers = tsunViewers.filter(v=>v.canvas.isConnected || (v.dispose(), false));
+  if(!window.skinview3d) return skin(name, "big");
+  const wrap = document.createElement("div"), canvas = document.createElement("canvas");
+  wrap.className = "tsun"; canvas.className = "view3d";
+  wrap.innerHTML = '<b class="hm">Hmpf!</b><svg class="anger" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2q0 7-7 7M15 2q0 7 7 7M2 15q7 0 7 7M22 15q-7 0-7 7"/></svg>';
+  wrap.prepend(canvas);
+  try {
+    const v = new skinview3d.SkinViewer({canvas, width, height});
+    tsunViewers.push(v);
+    v.controls.enableZoom = false; v.controls.enableRotate = false; v.zoom = 1.35;
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const pose = (player, t)=>{
+      const x = still ? 2 : (t % 3.6);
+      // 0 = Blick nach vorn, 1 = weggedreht; schnell hin, etwas langsamer zurück
+      const k = Math.max(0, Math.min(1, (x-1)/0.22, (3.4-x)/0.35)), e = k*k*(3-2*k), sk = player.skin;
+      sk.head.rotation.set(0.12-0.34*e, -0.9*e, 0.08-0.2*e);
+      sk.leftArm.rotation.set(-0.85, 0, -0.65); sk.rightArm.rotation.set(-0.95, 0, 0.65); // verschränkte Arme
+      player.rotation.y = 0.2-0.5*e;
+      player.position.y = -4 + (x>1 && x<1.4 ? Math.sin((x-1)/0.4*Math.PI)*0.8 : 0);
+      wrap.classList.toggle("go", e>0.5);
+    };
+    v.animation = new skinview3d.FunctionAnimation(pose);
+    v.loadSkin("https://mc-heads.net/skin/"+encodeURIComponent(name)).catch(()=>wrap.replaceWith(skin(name, "big")));
+  } catch(e){ return skin(name, "big"); }
+  return wrap;
 }
 function showProfile(p, old = legacy){
   const box = document.getElementById("profile"), name = p[0];
@@ -1606,7 +1642,7 @@ function showAbout(name, text, tags, place){
   if((tags||[]).some(x=>["kaiser","könig"].includes(x[0].toLowerCase()))) stage.append(blackHole());
   if(isGod(tags)) stage.append(jupiterArt());
   stage.append(...artsFor(name, !!stage.firstChild));
-  stage.append(skin3d(name));
+  stage.append(isTsun(tags) ? tsunArt(name, 240, 300) : skin3d(name));
   box.querySelector(".desc").textContent = text || "Noch keine Beschreibung.";
   const god = name.toLowerCase()===GOD.toLowerCase();
   if(p || god){
@@ -1664,7 +1700,7 @@ function playersPage(){
           <path stroke-width="2" d="M8 46C22 22 46 40 66 24S98 6 116 10c-8 2-12 10-6 13 5 2 8-4 4-6"/>
           <circle cx="90" cy="14" r="2.5" fill="currentColor"/></svg>`).join(""));
     }
-    body.append(h,line,champBadges(name),winnerBadges(name),p); card.append(skin(name,"big"), body);
+    body.append(h,line,champBadges(name),winnerBadges(name),p); card.append(isTsun(tags) ? tsunArt(name, 150, 200) : skin(name,"big"), body);
     const hole = king || main==="Kaiser";
     if(hole) card.append(blackHole());
     if(isGod(tags)){
